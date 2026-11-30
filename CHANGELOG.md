@@ -7,16 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-30
+
+One change needs action before upgrading, marked **Breaking** below: behind a proxy or a load
+balancer, set `NUXT_TRUSTED_PROXIES` or `NUXT_CLIENT_IP_HEADER`, or every request records the
+proxy's address and all clients share one sign-in rate-limit counter
+([#179](https://github.com/juherr/nuxt-saas-starter/pull/179)). A `node-server` build configured
+for Upstash REST that also receives `REDIS_URL` at run time now keeps its sessions in that Redis,
+which logs users out unless it already holds them
+([#177](https://github.com/juherr/nuxt-saas-starter/pull/177)).
+
 ### Added
 
 - Coverage of the unit and component tests reported to Codecov from the CI `unit` job (OIDC,
   tokenless on fork pull requests), with a README badge; a pull request fails `codecov/patch`
   below 80% of its changed lines covered, and the auth, billing and org-access components each
   fail when their coverage drops more than 1% below the base or under a fixed floor (auth 73%,
-  org-access 61%, billing 45%), while the project status stays informational; `pnpm test:ci:coverage` writes the HTML and LCOV reports to `tests/coverage`,
-  and `pnpm coverage` now runs the same projects instead of the e2e suite too
-  ([#66](https://github.com/juherr/nuxt-saas-starter/issues/66),
-  [#186](https://github.com/juherr/nuxt-saas-starter/issues/186))
+  org-access 61%, billing 45%), while the project status stays informational;
+  `pnpm test:ci:coverage` writes the HTML and LCOV reports to `tests/coverage`, and
+  `pnpm coverage` now runs the same projects instead of the e2e suite too
+  ([#175](https://github.com/juherr/nuxt-saas-starter/pull/175),
+  [#190](https://github.com/juherr/nuxt-saas-starter/pull/190))
 
 ### Changed
 
@@ -31,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   now keeps its sessions in that Redis instead of Upstash, which logs users out unless that
   Redis already holds them.
   `NUXT_REDIS_URL` is still not read ([#169](https://github.com/juherr/nuxt-saas-starter/issues/169))
-  ([#159](https://github.com/juherr/nuxt-saas-starter/issues/159))
+  ([#177](https://github.com/juherr/nuxt-saas-starter/pull/177))
 
 ### Security
 
@@ -43,7 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   recorded through `X-Forwarded-For`. Behind a proxy, set one of them, or every request records
   the proxy's address and all clients share one sign-in rate-limit counter. The `cloudflare-module`
   build reads `cf-connecting-ip` by default
-  ([#24](https://github.com/juherr/nuxt-saas-starter/issues/24))
+  ([#179](https://github.com/juherr/nuxt-saas-starter/pull/179))
 
 ## [0.2.0] - 2026-11-28
 
@@ -367,7 +378,8 @@ as of 2025-12-14, itself built on NuxSaaS. Changes made before the fork are not 
   ([#76](https://github.com/juherr/nuxt-saas-starter/pull/76),
   [#78](https://github.com/juherr/nuxt-saas-starter/pull/78))
 
-[unreleased]: https://github.com/juherr/nuxt-saas-starter/compare/v0.2.0...HEAD
+[unreleased]: https://github.com/juherr/nuxt-saas-starter/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/juherr/nuxt-saas-starter/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/juherr/nuxt-saas-starter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/juherr/nuxt-saas-starter/releases/tag/v0.1.0
 [upstream-13]: https://github.com/HouseOfBetterAuth/nuxt-better-auth-saas/pull/13

@@ -1,0 +1,58 @@
+{
+  "name": "main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["~DEFAULT_BRANCH"],
+      "exclude": []
+    }
+  },
+  "bypass_actors": [
+    {
+      "actor_type": "RepositoryRole",
+      "actor_id": 5,
+      "bypass_mode": "pull_request"
+    }
+  ],
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": false,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": false
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          { "context": "lint", "integration_id": 15368 },
+          { "context": "reuse", "integration_id": 15368 },
+          { "context": "typecheck", "integration_id": 15368 },
+          { "context": "unit", "integration_id": 15368 },
+          { "context": "e2e", "integration_id": 15368 },
+          { "context": "smoke-build-without-db", "integration_id": 15368 },
+          { "context": "smoke-redis-at-runtime", "integration_id": 15368 },
+          { "context": "smoke-cloudflare", "integration_id": 15368 },
+          { "context": "smoke-node", "integration_id": 15368 },
+          { "context": "commitlint", "integration_id": 15368 },
+          { "context": "codecov/patch", "integration_id": 254 },
+          { "context": "codecov/project/auth", "integration_id": 254 },
+          { "context": "codecov/project/auth-floor", "integration_id": 254 },
+          { "context": "codecov/project/billing", "integration_id": 254 },
+          { "context": "codecov/project/billing-floor", "integration_id": 254 },
+          { "context": "codecov/project/org-access", "integration_id": 254 },
+          { "context": "codecov/project/org-access-floor", "integration_id": 254 }
+        ]
+      }
+    }
+  ]
+}

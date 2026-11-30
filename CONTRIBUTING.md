@@ -40,6 +40,33 @@ or `Security`.
 On release, the `[Unreleased]` entries move under a new `## [x.y.z] - YYYY-MM-DD` heading, and
 the link references at the bottom of the file are updated: see [Releasing](#releasing).
 
+## Branch ruleset
+
+`main` is protected by the repository ruleset in
+[`.github/rulesets/main.json`](.github/rulesets/main.json): changes land through a pull request
+(no approval required), `main` cannot be deleted or force-pushed, and a pull request merges only
+once the CI jobs, `commitlint`, `codecov/patch` and the `codecov/project/<area>` and
+`<area>-floor` statuses pass. `codecov/project` stays informational. Checks are not required to
+be up to date with `main`, so squash merges and stacks do not need a rebase first.
+
+Repository admins may bypass the rules on a pull request only, never by pushing to `main`. Use it
+when a check cannot arrive, for instance Codecov statuses missing on a Dependabot pull request
+whose coverage upload was refused: check that `unit` passed, then merge with the bypass.
+
+The file is the source of truth. A job added to or renamed in `ci.yml`, or a Codecov status
+added to `codecov.yml`, updates it in the same pull request: a required check that no workflow
+posts blocks every merge; `tests/unit/mainRuleset.test.ts` fails when they drift apart. Apply it
+with the GitHub CLI:
+
+```bash
+# first time
+gh api -X POST repos/juherr/nuxt-saas-starter/rulesets --input .github/rulesets/main.json
+# later, with the id from `gh api repos/juherr/nuxt-saas-starter/rulesets`
+gh api -X PUT repos/juherr/nuxt-saas-starter/rulesets/<id> --input .github/rulesets/main.json
+# check the rules in force on main
+gh api repos/juherr/nuxt-saas-starter/rules/branches/main
+```
+
 ## Releasing
 
 A release closes a milestone whose issues are all closed.

@@ -103,6 +103,34 @@ pnpm run dev -o
 npx nuxthub deploy
 ```
 
+### Upgrading to v0.3.0
+
+v0.3.0 removes the deprecated `api_key_organization` table
+([#162](https://github.com/juherr/nuxt-saas-starter/issues/162)). **Upgrade every deployment
+through v0.2.x first**, and check that its upgrade query has run: this query must answer one row
+on the production database before you deploy v0.3.0.
+
+```sql
+SELECT 1 FROM pg_constraint WHERE conname = 'api_key_reference_id_organization_id_fk' AND conrelid = to_regclass('api_key');
+```
+
+`pnpm db:generate` now emits a `DROP TABLE` of `api_key_organization`: that is expected, apply it. NuxtHub runs its queries after the migrations, so on a deployment that skipped v0.2.x the table
+is dropped before anything moves its keys, and the links are lost. Back up the database before the
+upgrade. If that happens, the query refuses to add the foreign key while enabled keys belong to no
+organization: its message gives their number and the SQL that lists them. Restore the backup and
+upgrade through v0.2.x, or move each listed key to its organization by hand:
+
+```sql
+UPDATE "api_key" SET "reference_id" = '<organization id>' WHERE "id" = '<key id>';
+```
+
+or delete it (`DELETE FROM "api_key" WHERE "id" = '<key id>';`), then run the build or
+`npx nuxt db migrate` again. `GET /api/health` answers `503` until the foreign key exists. Disabled
+keys that belong to no organization are deleted by the query.
+
+The two sections below describe the upgrade to v0.2.x. Run it with v0.2.x, not with this release:
+it relies on the link table and on the upgrade query of v0.2.x, which moves the linked keys.
+
 ### Upgrading from better-auth 1.4
 
 The better-auth 1.7 schema changes tables that already hold data. On an existing deployment, keep
@@ -257,10 +285,9 @@ only renames fields, and `pnpm auth:schema` regenerates `server/db/schema/auth.t
 constraint cannot be declared there. It is not in the drizzle snapshots, and `pnpm db:generate`
 never touches it.
 
-`api_key_organization` stays in the Drizzle schema, deprecated and no longer read or written by the
-app, so that `pnpm db:generate` emits no `DROP TABLE` before the query has moved the keys. A later
-release removes it ([#162](https://github.com/juherr/nuxt-saas-starter/issues/162)): upgrade
-every deployment through v0.2.0 first.
+In v0.2.x, `api_key_organization` stayed in the Drizzle schema, deprecated, so that
+`pnpm db:generate` emitted no `DROP TABLE` before the query had moved the keys. v0.3.0 removes it:
+see [Upgrading to v0.3.0](#upgrading-to-v030).
 
 ### Upgrading behind a reverse proxy
 

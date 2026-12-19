@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+One change needs action before upgrading, marked **Breaking** below: upgrade every deployment
+through v0.2.x first, so that its API key upgrade query has run
+([#162](https://github.com/juherr/nuxt-saas-starter/issues/162)).
+
 ### Changed
 
 - Creating an API key with a non-empty `metadata` is refused with 400 `METADATA_DISABLED`, and an
@@ -18,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- **Breaking**: the deprecated `api_key_organization` table. `pnpm db:generate` emits its
+  `DROP TABLE`, and the API key upgrade query no longer moves the keys it linked: it only adds the
+  foreign key `api_key.reference_id` → `organization.id` where it is missing. A deployment that
+  skipped v0.2.x loses those links; the query then refuses while enabled keys belong to no
+  organization (README, Upgrading to v0.3.0)
+  ([#162](https://github.com/juherr/nuxt-saas-starter/issues/162))
 - `syncSubscriptionQuantity` (`server/utils/stripe.ts`), which nothing called: seats change only
   through `/api/stripe/update-seats`, which the user confirms
   ([#83](https://github.com/juherr/nuxt-saas-starter/issues/83))

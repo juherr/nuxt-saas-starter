@@ -17,7 +17,7 @@ export const SCHEMA_READINESS_SQL = `select exists (
 export const SCHEMA_NOT_READY_MESSAGE
   = 'the foreign key api_key_reference_id_organization_id_fk (ON DELETE CASCADE) is missing: '
     + 'the API key upgrade query has not run. Run `npx nuxt db migrate` with DATABASE_URL set, '
-    + 'or build with DATABASE_URL (README, Upgrading to organization-owned API keys).'
+    + 'or build with DATABASE_URL (README, Upgrading to v0.3.0).'
 
 /** Reads the rows of SCHEMA_READINESS_SQL. */
 export const isSchemaReady = (rows: readonly unknown[]): boolean => {

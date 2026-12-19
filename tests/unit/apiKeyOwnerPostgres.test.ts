@@ -5,7 +5,6 @@ import { apiKey } from '@better-auth/api-key'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { organization } from 'better-auth/plugins'
-import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -20,13 +19,6 @@ import { applySqlLikeNuxtHub, appSchemaStatements, createTestDatabase, describeW
 // the API key owner upgrade query.
 const BASE_URL = 'http://localhost:3000'
 const PASSWORD = 'password-1234'
-
-// The API key options of the release before organization-owned keys
-// (origin/main server/utils/auth.ts): keys referenced their creator.
-const previousReleaseApiKeyOptions = {
-  enableMetadata: true,
-  schema: { apikey: { modelName: 'apiKey' } }
-} satisfies ApiKeyConfigurationOptions & ApiKeyOptions
 
 type Db = ReturnType<typeof drizzle<typeof schema>>
 
@@ -105,69 +97,6 @@ describeWithPostgres('organization API keys on Postgres through better-auth', ()
     }
     return created.id
   }
-
-  describe('a key created by the previous release', () => {
-    let organizationId: string
-    let linkedKey: { id: string, key: string }
-    let unlinkedDisabledKeyId: string
-
-    beforeAll(async () => {
-      await createCurrentSchema()
-      const previousAuth = createAuth(db, previousReleaseApiKeyOptions)
-      const ownerUser = await signUp(previousAuth.handler, 'previous-owner')
-      const created = await previousAuth.api.createOrganization({
-        body: { name: 'Previous', slug: 'previous' },
-        headers: ownerUser.headers
-      })
-      if (!created) {
-        throw new Error('Organization not created')
-      }
-      organizationId = created.id
-
-      // The previous release named the organization in the metadata and
-      // recorded it in the link table from an after hook.
-      const linked = await previousAuth.api.createApiKey({
-        body: { name: 'linked', metadata: { organizationId } },
-        headers: ownerUser.headers
-      })
-      expect(linked.referenceId).toBe(ownerUser.userId)
-      linkedKey = { id: linked.id, key: linked.key }
-      await db.insert(schema.apiKeyOrganization).values({ apiKeyId: linked.id, organizationId })
-
-      const unlinked = await previousAuth.api.createApiKey({
-        body: { name: 'unlinked' },
-        headers: ownerUser.headers
-      })
-      await previousAuth.api.updateApiKey({
-        body: { keyId: unlinked.id, enabled: false },
-        headers: ownerUser.headers
-      })
-      unlinkedDisabledKeyId = unlinked.id
-
-      await runUpgrade()
-    })
-
-    it('still authenticates after the upgrade, its plaintext unchanged', async () => {
-      const auth = createAuth(db, apiKeyPluginOptions)
-
-      const verified = await auth.api.verifyApiKey({ body: { key: linkedKey.key } })
-
-      expect(verified).toMatchObject({ valid: true, key: { id: linkedKey.id, referenceId: organizationId } })
-    })
-
-    it('is owned by its organization, as the organization key listing selects it', async () => {
-      expect(await keyRow(linkedKey.id)).toEqual({ id: linkedKey.id, reference_id: organizationId })
-      // The where clause of server/api/organization/api-keys.get.ts.
-      const listed = await db.select({ id: schema.apiKey.id })
-        .from(schema.apiKey)
-        .where(eq(schema.apiKey.referenceId, organizationId))
-      expect(listed).toEqual([{ id: linkedKey.id }])
-    })
-
-    it('is deleted when it was never linked and is disabled', async () => {
-      expect(await keyRow(unlinkedDisabledKeyId)).toBeUndefined()
-    })
-  })
 
   describe('once the upgrade has run', () => {
     beforeAll(async () => {

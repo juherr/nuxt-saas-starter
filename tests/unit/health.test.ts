@@ -56,7 +56,7 @@ describe('the health endpoint (GET /api/health)', () => {
     const logged = consoleError.mock.calls.flat().join(' ')
     expect(logged).toContain('api_key_reference_id_organization_id_fk')
     expect(logged).toContain('npx nuxt db migrate')
-    expect(logged).toContain('Upgrading to organization-owned API keys')
+    expect(logged).toContain('Upgrading to v0.3.0')
   })
 
   it('answers 503 when the readiness query returns no row', async () => {

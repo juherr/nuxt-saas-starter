@@ -51,6 +51,8 @@ coverage:
         paths: &org-access-paths
           - server/api/organization/
           - ^shared/utils/permissions\.ts$
+          - ^shared/utils/activeOrganization\.ts$
+          - ^server/utils/organizationAccess\.ts$
           - ^app/middleware/organization\.global\.ts$
     patch:
       default:

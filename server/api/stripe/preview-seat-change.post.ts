@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { eq } from 'drizzle-orm'
 import { subscription as subscriptionTable } from '~~/server/db/schema'
-import { findOrganization, requireAuthSession, requireOrganizationRole, selectActiveSubscription } from '~~/server/utils/billing'
+import { findOrganization, selectActiveSubscription } from '~~/server/utils/billing'
 import { useDB } from '~~/server/utils/db'
+import { requireAuthSession, requireOrganizationRole } from '~~/server/utils/organizationAccess'
 import { createStripeClient } from '~~/server/utils/stripe'
 import { requireSubscriptionItem } from '~~/server/utils/stripeSubscriptionItem'
 import { getStripeSubscriptionPeriodEndSeconds } from '~~/server/utils/stripeSubscriptionPeriod'

@@ -4,9 +4,9 @@
   `readBody`, `getQuery`, `getRouterParam`, `createError`) stay auto-imported; project helpers are
   imported explicitly from `~~/server/utils/<name>` — unit tests `vi.mock` those exact paths.
 - Auth first, before reading input (anonymous → 401, not 400):
-  `requireAuthSession(event)` (`utils/billing.ts`, cached per event) or `requireAuth(event)` (`utils/auth.ts`);
+  `requireAuthSession(event)` (`utils/organizationAccess.ts`, cached per event) or `requireAuth(event)` (`utils/auth.ts`);
   `getAuthSession(event)` returns null instead of throwing.
-- Organization access: `requireOrganizationRole(event, orgId, roles?)` (`utils/billing.ts`) — same 403 for
+- Organization access: `requireOrganizationRole(event, orgId, roles?)` (`utils/organizationAccess.ts`) — same 403 for
   non-members and wrong roles; `requireOrganizationPermission(event, orgId, { apiKey: ['read'] })`
   asks the `ac` grants of `shared/utils/permissions.ts` instead (what better-auth's own endpoints
   check, so API key routes use it); wrapper `requireOwnedSubscription` (`utils/billing.ts`). Map 403 to 404

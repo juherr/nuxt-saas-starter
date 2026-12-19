@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 import { eq } from 'drizzle-orm'
 import { apiKey } from '~~/server/db/schema'
-import { requireAuthSession, requireOrganizationPermission } from '~~/server/utils/billing'
 import { useDB } from '~~/server/utils/db'
+import { requireAuthSession, requireOrganizationPermission } from '~~/server/utils/organizationAccess'
 
 const keyNotFound = () => createError({ statusCode: 404, statusMessage: 'API key not found' })
 

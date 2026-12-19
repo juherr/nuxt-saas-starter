@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Creating an API key with a non-empty `metadata` is refused with 400 `METADATA_DISABLED`, and an
   empty or falsy one is not stored: keys belong to an organization and nothing reads their
   metadata ([#149](https://github.com/juherr/nuxt-saas-starter/issues/149))
+- `requireAuthSession`, `requireOrganizationRole` and `requireOrganizationPermission` moved from
+  `server/utils/billing.ts` to `server/utils/organizationAccess.ts`: update the imports of routes
+  added in a fork ([#164](https://github.com/juherr/nuxt-saas-starter/issues/164))
 
 ### Removed
 

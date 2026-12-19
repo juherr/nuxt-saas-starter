@@ -9,6 +9,7 @@ import { member as memberTable, organization as organizationTable, subscription 
 import { getAuthSession } from '~~/server/utils/auth'
 import { useDB } from '~~/server/utils/db'
 import { memberHasRoleSql } from '~~/server/utils/memberRoleSql'
+import { activeOrganizationIdOf } from '~~/shared/utils/activeOrganization'
 import { isOwner } from '~~/shared/utils/permissions'
 
 export default defineEventHandler(async (event) => {
@@ -26,9 +27,9 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    console.log('Session found:', { userId: session.user.id, activeOrgId: (session.session as any).activeOrganizationId })
+    const activeOrgId = activeOrganizationIdOf(session.session)
 
-    const activeOrgId = (session.session as any).activeOrganizationId
+    console.log('Session found:', { userId: session.user.id, activeOrgId })
 
     if (!activeOrgId) {
       // If no active org, just return user data (e.g. for onboarding)

@@ -8,7 +8,8 @@ const db = vi.hoisted(() => {
   const where = vi.fn(async (_condition: unknown) => [])
   const selectWhere = vi.fn(async (_condition: unknown): Promise<({ id: string } | { image: string | null })[]> => [])
   const from = vi.fn(() => ({ where: selectWhere }))
-  return { where, selectWhere, from, delete: vi.fn((_table: unknown) => ({ where })), select: vi.fn(() => ({ from })) }
+  const set = vi.fn((_values: unknown) => ({ where }))
+  return { where, selectWhere, from, set, delete: vi.fn((_table: unknown) => ({ where })), select: vi.fn(() => ({ from })), update: vi.fn((_table: unknown) => ({ set })) }
 })
 const fileService = vi.hoisted(() => ({ deleteFile: vi.fn(async (_id: string, _actor?: string) => true) }))
 const createFileService = vi.hoisted(() => vi.fn(async () => fileService))
@@ -155,6 +156,26 @@ describe('the organization delete hook', () => {
     const organizationPlugin = options.plugins.find((plugin: any) => plugin.id === 'organization')
 
     expect(organizationPlugin.options.organizationHooks.beforeDeleteOrganization).toBeUndefined()
+  })
+})
+
+describe('the session update hook', () => {
+  beforeEach(() => {
+    db.update.mockClear()
+    db.set.mockClear()
+  })
+
+  it('remembers the organization the session switched to', async () => {
+    await options.databaseHooks.session.update.after({ userId: 'user-1', activeOrganizationId: 'org-1' }, null)
+
+    expect(db.update).toHaveBeenCalledWith(schema.user)
+    expect(db.set).toHaveBeenCalledWith({ lastActiveOrganizationId: 'org-1' })
+  })
+
+  it('leaves the user untouched for a session without an active organization', async () => {
+    await options.databaseHooks.session.update.after({ userId: 'user-1', activeOrganizationId: null }, null)
+
+    expect(db.update).not.toHaveBeenCalled()
   })
 })
 

@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Creating an API key with `metadata` is refused with 400 `METADATA_DISABLED`: keys belong to
-  an organization and nothing reads their metadata; an update request's `metadata` is ignored
-  ([#149](https://github.com/juherr/nuxt-saas-starter/issues/149))
+- Creating an API key with a non-empty `metadata` is refused with 400 `METADATA_DISABLED`, and an
+  empty or falsy one is not stored: keys belong to an organization and nothing reads their
+  metadata ([#149](https://github.com/juherr/nuxt-saas-starter/issues/149))
 
 ### Removed
 

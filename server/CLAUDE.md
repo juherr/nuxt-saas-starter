@@ -11,8 +11,9 @@
   asks the `ac` grants of `shared/utils/permissions.ts` instead (what better-auth's own endpoints
   check, so API key routes use it); wrapper `requireOwnedSubscription` (`utils/billing.ts`). Map 403 to 404
   when the resource's existence must not leak (`api/organization/api-keys/[id].delete.ts`).
-- Files (`file.uploadedBy`) belong to a user, never to an organization (#32): uploader or system
-  admin only, others get the missing file's 404.
+- Files (`file.uploadedBy`) belong to a user, never to an organization (#32): only the uploader
+  or a system admin deletes one, others get the missing file's 404. Reads are not guarded: with
+  local storage, `handlers/localUploads.ts` serves any file to whoever has its URL.
 - `/api/admin*` is guarded once by `middleware/1.auth.ts` (admin role); admin routes add no check.
 - DB: `const db = await useDB()` in routes — tables from `~~/server/db/schema`, Drizzle
   `db.query.<table>.findFirst` with `eq`/`and`. `getDB()` (sync) only outside routes (auth hooks, audit);

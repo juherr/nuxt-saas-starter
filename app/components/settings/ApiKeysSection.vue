@@ -17,7 +17,11 @@ const activeOrg = useActiveOrganization()
 const toast = useToast()
 const { copy } = useClipboard()
 
-const apiKeys = ref<any[]>([])
+// Typed from the route: the DTO as JSON serializes it (dates as strings).
+const listApiKeys = (organizationId: string) =>
+  $fetch('/api/organization/api-keys', { query: { organizationId } })
+type ApiKeyList = Awaited<ReturnType<typeof listApiKeys>>
+const apiKeys = ref<ApiKeyList>([])
 const loading = ref(false)
 const isCreateModalOpen = ref(false)
 const newKeyName = ref('')
@@ -43,10 +47,7 @@ async function fetchApiKeys() {
     return
   loading.value = true
   try {
-    const data = await $fetch<any[]>('/api/organization/api-keys', {
-      query: { organizationId: activeOrg.value.data.id }
-    })
-    apiKeys.value = data || []
+    apiKeys.value = await listApiKeys(activeOrg.value.data.id)
   } catch (e) {
     console.error(e)
     apiKeys.value = []

@@ -291,6 +291,18 @@ export function isAdminOrOwner(role: string | null | undefined): boolean {
  * empty list: the caller refuses to send it.
  */
 export function toggleOrgRole(roles: readonly string[], role: string, checked: boolean): string[] {
+  return toggleRole(roles, role, checked)
+}
+
+/**
+ * A user's global role list with the system role `role` added or removed,
+ * as `toggleOrgRole` does for member roles.
+ */
+export function toggleSystemRole(roles: readonly string[], role: SystemRole, checked: boolean): string[] {
+  return toggleRole(roles, role, checked)
+}
+
+function toggleRole(roles: readonly string[], role: string, checked: boolean): string[] {
   if (!checked)
     return roles.filter(entry => entry !== role)
   return roles.includes(role) ? [...roles] : [...roles, role]

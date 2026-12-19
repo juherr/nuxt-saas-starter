@@ -551,6 +551,10 @@ then disable the old endpoint.
 ### User Management
 
 - **Profile settings** — avatar upload, email change, password management
+- **Files belong to their uploader**, not to an organization: only the uploader or a system
+  admin can delete a file, and another user (a fellow organization member included) gets the
+  same 404 as for a missing file. Organization-shared files would need an `organizationId`
+  column and organization-scoped routes ([#32](https://github.com/juherr/nuxt-saas-starter/issues/32))
 - **Connected accounts** — link/unlink OAuth providers (Google, GitHub)
 - **Session management** — view and revoke active sessions
 - **Account deletion** with email verification

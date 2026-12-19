@@ -12,7 +12,8 @@ import type { ApiKeyConfigurationOptions, ApiKeyOptions } from '@better-auth/api
 export const apiKeyPluginOptions = {
   references: 'organization',
   // Nothing reads key metadata since keys belong to an organization (#145):
-  // a create request that sends `metadata` gets 400 METADATA_DISABLED (#149).
+  // a create request with a non-empty `metadata` gets 400 METADATA_DISABLED,
+  // and a falsy one is not stored (#149).
   enableMetadata: false,
   schema: {
     apikey: {

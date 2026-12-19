@@ -5,6 +5,7 @@ import { createAuthMiddleware, getSessionFromCtx } from 'better-auth/api'
 import { and, eq } from 'drizzle-orm'
 import Stripe from 'stripe'
 import { member as memberTable, organization as organizationTable } from '~~/server/db/schema'
+import { activeOrganizationIdOf } from '~~/shared/utils/activeOrganization'
 import { isOwner } from '~~/shared/utils/permissions'
 import { noTrialPlanName, PAID_TIERS } from '~~/shared/utils/plans'
 import { logAuditEvent } from './auditLogger'
@@ -339,7 +340,7 @@ export const setupStripe = () => stripe({
     },
     getCheckoutSessionParams: async ({ session }, ctx) => {
       const body = ctx?.body as any
-      const activeOrganizationId = (session as any)?.activeOrganizationId
+      const activeOrganizationId = activeOrganizationIdOf(session)
 
       const targetOrgId = body?.referenceId || activeOrganizationId
 

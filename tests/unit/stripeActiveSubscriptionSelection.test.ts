@@ -12,8 +12,7 @@ const createStripeClient = vi.hoisted(() => vi.fn())
 
 vi.mock('~~/server/utils/auth', () => ({ getAuthSession: vi.fn() }))
 // The access checks are covered elsewhere; the selection runs for real.
-vi.mock('~~/server/utils/billing', async importActual => ({
-  ...(await importActual<typeof import('~~/server/utils/billing')>()),
+vi.mock('~~/server/utils/organizationAccess', () => ({
   requireAuthSession: vi.fn(async () => ({ user: { id: 'u1' } })),
   requireOrganizationRole: vi.fn(async () => ({}))
 }))

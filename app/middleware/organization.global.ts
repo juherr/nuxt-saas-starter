@@ -13,7 +13,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   // Assuming all routes with :slug are organization routes based on app structure
 
   // Check if we need to switch organization
-  const activeOrgId = (session.value as any)?.activeOrganizationId
+  const activeOrgId = session.value?.activeOrganizationId
 
   // Use cached org list to avoid fetching on every navigation
   // getCachedData returns undefined to ensure fresh data on each full page load
@@ -27,7 +27,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (!orgs.value || orgs.value.length === 0)
     return
 
-  const targetOrg = orgs.value.find((o: any) => o.slug === routeSlug)
+  const targetOrg = orgs.value.find(o => o.slug === routeSlug)
 
   if (targetOrg) {
     if (targetOrg.id !== activeOrgId) {

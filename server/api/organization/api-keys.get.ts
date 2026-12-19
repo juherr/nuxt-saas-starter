@@ -2,8 +2,8 @@
 import { eq } from 'drizzle-orm'
 import { apiKey } from '~~/server/db/schema'
 import { toApiKeyDto } from '~~/server/utils/apiKeyDto'
-import { requireAuthSession, requireOrganizationPermission } from '~~/server/utils/billing'
 import { useDB } from '~~/server/utils/db'
+import { requireAuthSession, requireOrganizationPermission } from '~~/server/utils/organizationAccess'
 
 export default defineEventHandler(async (event) => {
   await requireAuthSession(event)

@@ -9,9 +9,11 @@ const updateSubscription = vi.hoisted(() => vi.fn())
 const createSchedule = vi.hoisted(() => vi.fn())
 const createInvoicePreview = vi.hoisted(() => vi.fn())
 
-vi.mock('~~/server/utils/billing', () => ({
+vi.mock('~~/server/utils/organizationAccess', () => ({
   requireAuthSession: async () => ({ user: { id: 'u1' } }),
-  requireOrganizationRole: async () => ({ userId: 'u1', organizationId: 'org-a', role: 'owner' }),
+  requireOrganizationRole: async () => ({ userId: 'u1', organizationId: 'org-a', role: 'owner' })
+}))
+vi.mock('~~/server/utils/billing', () => ({
   findOrganization: async () => ({ id: 'org-a', stripeCustomerId: 'cus_a' }),
   selectActiveSubscription,
   requireOwnedSubscription: async () => ({

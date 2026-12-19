@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
-import { findOrganization, requireAuthSession, requireOrganizationRole } from '~~/server/utils/billing'
+import { findOrganization } from '~~/server/utils/billing'
 import { useDB } from '~~/server/utils/db'
+import { requireAuthSession, requireOrganizationRole } from '~~/server/utils/organizationAccess'
 import { createStripeClient } from '~~/server/utils/stripe'
 
 export default defineEventHandler(async (event) => {

@@ -10,7 +10,8 @@ import {
   isSystemAdmin,
   orgRolesGrant,
   parseRoles,
-  toggleOrgRole
+  toggleOrgRole,
+  toggleSystemRole
 } from '~~/shared/utils/permissions'
 
 describe('parseRoles', () => {
@@ -207,5 +208,19 @@ describe('toggleOrgRole', () => {
     const roles = ['admin', 'member']
     toggleOrgRole(roles, 'member', false)
     expect(roles).toEqual(['admin', 'member'])
+  })
+})
+
+describe('toggleSystemRole', () => {
+  it.each([
+    ['adds admin to a user', ['user'], 'admin', true, ['user', 'admin']],
+    ['removes admin', ['user', 'admin'], 'admin', false, ['user']],
+    ['returns an empty list when unchecking the last role', ['user'], 'user', false, []]
+  ] as const)('%s', (_label, roles, role, checked, expected) => {
+    expect(toggleSystemRole(roles, role, checked)).toEqual(expected)
+  })
+
+  it('takes system roles only', () => {
+    expectTypeOf(toggleSystemRole).parameter(1).toEqualTypeOf<SystemRole>()
   })
 })

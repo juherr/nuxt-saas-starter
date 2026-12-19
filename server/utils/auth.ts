@@ -11,6 +11,7 @@ import { and, eq } from 'drizzle-orm'
 import { v7 as uuidv7 } from 'uuid'
 import * as schema from '~~/server/db/schema'
 import { createFileService } from '~~/server/services/file/fileService'
+import { activeOrganizationIdOf } from '~~/shared/utils/activeOrganization'
 import { DEMO_MODE_RESTRICTED, DEMO_PROTECTION, DEMO_SESSION_UNRESOLVED, demoBlockReason, demoNeedsSession, demoSessionTokenToResolve } from '~~/shared/utils/demoMode'
 import { buildInvitationUrl } from '~~/shared/utils/invitationUrl'
 import { ac, orgRoles } from '~~/shared/utils/permissions'
@@ -178,11 +179,7 @@ async function refuseDemoRestrictedRequest(ctx: AuthMiddlewareContext) {
   if (demoNeedsSession(ctx.path, ctx.body)) {
     const resolved = await getSessionFromCtx(ctx)
     if (resolved) {
-      const activeOrganizationId = 'activeOrganizationId' in resolved.session
-        && typeof resolved.session.activeOrganizationId === 'string'
-        ? resolved.session.activeOrganizationId
-        : null
-      session = { userId: resolved.user.id, activeOrganizationId }
+      session = { userId: resolved.user.id, activeOrganizationId: activeOrganizationIdOf(resolved.session) }
     } else if (ctx.getCookie(ctx.context.authCookies.sessionToken.name) !== null) {
       // getSessionFromCtx answers null on a failed lookup too, and the
       // endpoint looks the session up again: a session cookie the hook
@@ -479,7 +476,7 @@ export const createBetterAuth = () => betterAuth({
       },
       update: {
         after: async (session) => {
-          const activeOrgId = (session as any).activeOrganizationId
+          const activeOrgId = activeOrganizationIdOf(session)
           if (activeOrgId) {
             await getDB()
               .update(schema.user)

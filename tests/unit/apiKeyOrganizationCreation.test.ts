@@ -106,6 +106,16 @@ describe('creating an organization API key through the plugin', () => {
     }))).toBe(403)
   })
 
+  it('refuses a key created with metadata with 400 METADATA_DISABLED', async () => {
+    const refusal = await auth.api.createApiKey({
+      body: { name: 'metadata-key', organizationId, metadata: { note: 'x' } },
+      headers: callers.owner
+    }).then(() => undefined, (error: { statusCode?: number, body?: { code?: string } }) => error)
+
+    expect(refusal?.statusCode).toBe(400)
+    expect(refusal?.body?.code).toBe('METADATA_DISABLED')
+  })
+
   it('refuses a key that names no organization with 400', async () => {
     expect(await statusOf(auth.api.createApiKey({
       body: { name: 'orphan-key' },

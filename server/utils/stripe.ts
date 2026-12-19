@@ -178,58 +178,6 @@ export const countBillableSeats = (organization: {
   return { total: members + pendingInvitations, members, pendingInvitations }
 }
 
-export const syncSubscriptionQuantity = async (organizationId: string) => {
-  const db = await useDB()
-  const org = await db.query.organization.findFirst({
-    where: eq(organizationTable.id, organizationId),
-    with: {
-      members: true,
-      invitations: true
-    }
-  })
-
-  if (!org?.stripeCustomerId)
-    return
-
-  const client = createStripeClient()
-
-  // Find active subscription
-  const subscriptions = await client.subscriptions.list({
-    customer: org.stripeCustomerId,
-    status: 'active',
-    limit: 1
-  })
-
-  const [subscription] = subscriptions.data
-  const item = subscription?.items.data[0]
-  if (!subscription || !item)
-    return
-
-  const currentQuantity = item.quantity
-
-  // Calculate new quantity
-  const newQuantity = countBillableSeats(org).total
-
-  if (currentQuantity !== newQuantity && newQuantity > 0) {
-    await client.subscriptions.update(subscription.id, {
-      items: [{
-        id: item.id,
-        quantity: newQuantity
-      }]
-    })
-
-    await logAuditEvent({
-      userId: undefined,
-      category: 'payment',
-      action: 'update_quantity',
-      targetType: 'subscription',
-      targetId: subscription.id,
-      status: 'success',
-      details: `Updated quantity from ${currentQuantity} to ${newQuantity}`
-    })
-  }
-}
-
 /**
  * Seats billed at checkout: members plus pending invitations, at least one.
  */

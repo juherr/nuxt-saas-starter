@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Creating an API key with `metadata` is refused with 400 `METADATA_DISABLED`: keys belong to
+  an organization and nothing reads their metadata; an update request's `metadata` is ignored
+  ([#149](https://github.com/juherr/nuxt-saas-starter/issues/149))
+
+### Removed
+
+- `syncSubscriptionQuantity` (`server/utils/stripe.ts`), which nothing called: seats change only
+  through `/api/stripe/update-seats`, which the user confirms
+  ([#83](https://github.com/juherr/nuxt-saas-starter/issues/83))
+
 ## [0.2.1] - 2026-11-30
 
 One change needs action before upgrading, marked **Breaking** below: behind a proxy or a load

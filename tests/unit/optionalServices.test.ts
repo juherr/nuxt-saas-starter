@@ -21,10 +21,18 @@ const betterAuth = vi.hoisted(() => vi.fn((options: any) => ({ options, api: {} 
 vi.mock('~~/server/utils/runtimeConfig', () => ({ runtimeConfig }))
 vi.mock('better-auth', () => ({ betterAuth }))
 vi.mock('better-auth/adapters/drizzle', () => ({ drizzleAdapter: vi.fn(() => ({})) }))
-// An organization upgrade counts the organization's seats; none is found.
+// An organization upgrade checks the caller's membership, then counts the
+// organization's seats; none is found. The caller owns every organization
+// unless a test says otherwise.
+const findMember = vi.hoisted(() => vi.fn())
 vi.mock('~~/server/utils/db', () => ({
   getDB: vi.fn(() => ({})),
-  useDB: vi.fn(async () => ({ query: { organization: { findFirst: vi.fn(async () => undefined) } } }))
+  useDB: vi.fn(async () => ({
+    query: {
+      member: { findFirst: findMember },
+      organization: { findFirst: vi.fn(async () => undefined) }
+    }
+  }))
 }))
 vi.mock('~~/server/utils/auditLogger', () => ({ logAuditEvent: vi.fn() }))
 vi.mock('~~/server/utils/email', () => ({
@@ -147,6 +155,49 @@ describe('optional services', () => {
           }
         }
       }
+
+      beforeEach(() => {
+        findMember.mockReset().mockResolvedValue({ userId: 'user-1', organizationId: 'org-1', role: 'owner' })
+      })
+
+      // The same status and body whatever the caller may not see (#17).
+      const refusalOf = async (ctx: unknown, options: any) => {
+        const error = await options.hooks.before(ctx).then(() => undefined, (e: any) => e)
+        return { statusCode: error?.statusCode, body: error?.body }
+      }
+
+      it.each([
+        ['a non-member', undefined],
+        ['a member who is not an owner', { userId: 'user-1', organizationId: 'org-1', role: 'member' }]
+      ])('answers %s of the organization with the foreign subscription\'s 404', async (_label, membership) => {
+        const options = await authOptions()
+        const foreign = await refusalOf(upgradeRequest({ plan: 'pro', referenceId: 'org-1', subscriptionId: 'sub-a' }, [{ referenceId: 'org-2' }]).ctx, options)
+        findMember.mockResolvedValue(membership)
+
+        const owned = upgradeRequest({ plan: 'pro', referenceId: 'org-1', subscriptionId: 'sub-a' }, [{ referenceId: 'org-1' }])
+        const withoutSubscription = upgradeRequest({ plan: 'pro', referenceId: 'org-1' }, [])
+
+        expect(foreign.statusCode).toBe(404)
+        expect(await refusalOf(owned.ctx, options)).toEqual(foreign)
+        expect(await refusalOf(withoutSubscription.ctx, options)).toEqual(foreign)
+        expect(owned.findMany).not.toHaveBeenCalled()
+      })
+
+      it('checks the membership of the caller in the organization the upgrade bills', async () => {
+        const options = await authOptions()
+
+        await options.hooks.before(upgradeRequest({ plan: 'pro', referenceId: 'org-1' }, []).ctx)
+
+        expect(findMember).toHaveBeenCalledTimes(1)
+      })
+
+      it('needs no membership for the user\'s own subscription', async () => {
+        const options = await authOptions()
+        findMember.mockResolvedValue(undefined)
+
+        await expect(options.hooks.before(upgradeRequest({ plan: 'pro' }, []).ctx)).resolves.toMatchObject(settledFor('user-1', 'user'))
+        expect(findMember).not.toHaveBeenCalled()
+      })
 
       it('decides ownership only when every matching row belongs to the reference', async () => {
         const { isSubscriptionOwnedByReference } = await import('~~/server/utils/auth')

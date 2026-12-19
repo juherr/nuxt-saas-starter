@@ -39,6 +39,7 @@ vi.mock('~~/server/utils/email', () => ({
 vi.mock('~~/server/utils/auditLogger', () => ({ logAuditEvent: vi.fn() }))
 vi.mock('~~/server/utils/emails', () => ({}))
 vi.mock('~~/server/utils/stripe', () => ({
+  canAccessOrganizationBilling: async () => true,
   checkoutSeatsOverride,
   createStripeClient: vi.fn(),
   isStripeConfigured: () => false,

@@ -7,11 +7,12 @@ const runtimeConfig = vi.hoisted(() => ({
   public: { baseURL: 'https://saas.example.test' }
 }))
 const findOrganization = vi.hoisted(() => vi.fn())
+const findMember = vi.hoisted(() => vi.fn())
 const pluginOptions = vi.hoisted(() => ({ current: undefined as any }))
 
 vi.mock('~~/server/utils/runtimeConfig', () => ({ runtimeConfig }))
 vi.mock('~~/server/utils/db', () => ({
-  useDB: async () => ({ query: { organization: { findFirst: findOrganization } } })
+  useDB: async () => ({ query: { member: { findFirst: findMember }, organization: { findFirst: findOrganization } } })
 }))
 vi.mock('~~/server/utils/auditLogger', () => ({ logAuditEvent: vi.fn() }))
 vi.mock('~~/server/utils/stripeEmails', () => ({}))
@@ -68,6 +69,34 @@ describe('the stripe plugin options', () => {
 
   it('enables organization customers', () => {
     expect(pluginOptions.current.organization).toEqual({ enabled: true })
+  })
+
+  describe('authorizeReference', () => {
+    const authorize = (method: string) => pluginOptions.current.subscription.authorizeReference(
+      { user: { id: 'u1' }, referenceId: 'org-1', action: 'upgrade-subscription' },
+      { method }
+    )
+
+    it('refuses a non-member', async () => {
+      findMember.mockResolvedValue(undefined)
+
+      expect(await authorize('GET')).toBe(false)
+      expect(await authorize('POST')).toBe(false)
+    })
+
+    it('lets a member read the subscription but not change it', async () => {
+      findMember.mockResolvedValue({ userId: 'u1', organizationId: 'org-1', role: 'member' })
+
+      expect(await authorize('GET')).toBe(true)
+      expect(await authorize('POST')).toBe(false)
+    })
+
+    it('lets an owner change it once the organization has a Stripe customer', async () => {
+      findMember.mockResolvedValue({ userId: 'u1', organizationId: 'org-1', role: 'admin,owner' })
+
+      expect(await authorize('POST')).toBe(true)
+      expect(findOrganization).toHaveBeenCalled()
+    })
   })
 
   it('keeps the base checkout params the plugin does not override', async () => {

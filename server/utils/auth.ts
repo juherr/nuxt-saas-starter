@@ -28,7 +28,7 @@ import { renderDeleteAccount, renderResetPassword, renderTeamInvite, renderVerif
 import { memberHasRoleSql } from './memberRoleSql'
 import { requestClientIp } from './requestClientIp'
 import { runtimeConfig } from './runtimeConfig'
-import { checkoutSeatsOverride, createStripeClient, isStripeConfigured, resolveUpgradeReferenceId, setupStripe } from './stripe'
+import { canAccessOrganizationBilling, checkoutSeatsOverride, createStripeClient, isStripeConfigured, resolveUpgradeReferenceId, setupStripe } from './stripe'
 
 console.log(`Base URL is ${runtimeConfig.public.baseURL}`)
 console.log('Schema keys:', Object.keys(schema))
@@ -236,6 +236,23 @@ async function refuseForeignSubscriptionUpgrade(ctx: AuthMiddlewareContext, refe
     ]
   })
   if (!isSubscriptionOwnedByReference(rows, referenceId)) {
+    throw new APIError('NOT_FOUND')
+  }
+}
+
+/**
+ * The plugin's own `authorizeReference` answers 401 on an organization the
+ * caller may not bill, where a foreign subscription gets the 404 above: the
+ * two refusals would tell apart a subscription that belongs to that
+ * organization (#17). Check the reference first, with the same rule, and
+ * answer the same 404. The user's own id is billed as a user subscription
+ * and needs no check.
+ */
+async function refuseUnauthorizedUpgradeReference(ctx: AuthMiddlewareContext, userId: string, referenceId: string) {
+  if (referenceId === userId) {
+    return
+  }
+  if (!await canAccessOrganizationBilling(userId, referenceId, ctx.method)) {
     throw new APIError('NOT_FOUND')
   }
 }
@@ -600,7 +617,9 @@ export const createBetterAuth = () => betterAuth({
         if (!session) {
           return undefined
         }
-        await refuseForeignSubscriptionUpgrade(ctx, resolveUpgradeReferenceId(ctx, session))
+        const referenceId = resolveUpgradeReferenceId(ctx, session)
+        await refuseUnauthorizedUpgradeReference(ctx, session.user.id, referenceId)
+        await refuseForeignSubscriptionUpgrade(ctx, referenceId)
         return checkoutSeatsOverride(ctx, session)
       }
       return undefined

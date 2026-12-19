@@ -16,6 +16,10 @@ through v0.2.x first, so that its API key upgrade query has run
 - Creating an API key with a non-empty `metadata` is refused with 400 `METADATA_DISABLED`, and an
   empty or falsy one is not stored: keys belong to an organization and nothing reads their
   metadata ([#149](https://github.com/juherr/nuxt-saas-starter/issues/149))
+- `POST /api/auth/subscription/upgrade` answers the same 404 to an organization the caller may
+  not bill (not an owner) as to a subscription of another reference, instead of the plugin's 401,
+  so the answer no longer tells whether a subscription belongs to that organization
+  ([#17](https://github.com/juherr/nuxt-saas-starter/issues/17))
 - `requireAuthSession`, `requireOrganizationRole` and `requireOrganizationPermission` moved from
   `server/utils/billing.ts` to `server/utils/organizationAccess.ts`: update the imports of routes
   added in a fork ([#164](https://github.com/juherr/nuxt-saas-starter/issues/164))

@@ -113,7 +113,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const fileService = await createFileService()
+  const fileService = await createFileService(event)
 
   try {
     const file = await fileService.uploadFile(

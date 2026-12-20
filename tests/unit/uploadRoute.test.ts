@@ -7,6 +7,8 @@ import { callRoute, stubNitroGlobals, stubRequestContext, TEST_AGENT, TEST_IP } 
 
 const readMultipartFormData = vi.hoisted(() => vi.fn())
 const uploadFile = vi.hoisted(() => vi.fn())
+const createFileService = vi.hoisted(() => vi.fn(async (_event?: unknown) => ({ uploadFile })))
+const rateLimitStoreFor = vi.hoisted(() => vi.fn())
 const requireAuth = vi.hoisted(() => vi.fn())
 const fileConfig = vi.hoisted(() => ({ value: {} as Partial<FileManagerConfig> }))
 const runtimeConfig = vi.hoisted(() => ({ trustedProxies: '', clientIpHeader: '', public: { demoMode: false } }))
@@ -17,12 +19,15 @@ const store = vi.hoisted(() => ({
 
 vi.mock('h3', () => ({ readMultipartFormData }))
 vi.mock('~~/server/services/file/fileService', () => ({
-  createFileService: async () => ({ uploadFile }),
+  createFileService,
   useFileManagerConfig: () => fileConfig.value
 }))
 vi.mock('~~/server/services/file/rateLimitStores', () => ({
   defaultRateLimitStore: () => store,
-  rateLimitStoreFor: () => store
+  rateLimitStoreFor: (event: unknown) => {
+    rateLimitStoreFor(event)
+    return store
+  }
 }))
 
 beforeAll(() => {
@@ -91,6 +96,17 @@ describe('the upload endpoint', () => {
   it('stores a valid image', async () => {
     await expect(upload()).resolves.toMatchObject({ success: true })
     expect(uploadFile).toHaveBeenCalledTimes(1)
+  })
+
+  it('gives the limiter and the file service the request, so they share its database', async () => {
+    createFileService.mockClear()
+    rateLimitStoreFor.mockClear()
+
+    await upload()
+
+    const event = createFileService.mock.calls[0]?.[0]
+    expect(event).toMatchObject({ headers: expect.any(Object) })
+    expect(rateLimitStoreFor).toHaveBeenCalledWith(event)
   })
 
   it('ignores a forged X-Forwarded-For when no proxy is trusted', async () => {

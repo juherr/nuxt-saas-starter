@@ -13,6 +13,10 @@ through v0.2.x first, so that its API key upgrade query has run
 
 ### Changed
 
+- Without Redis, the upload rate limit is kept in the new `upload_rate_limit` table, atomic across
+  instances and Workers isolates, instead of `hub:kv` behind a per-process lock, which several
+  instances or Cloudflare KV could exceed. Run `pnpm db:generate` (README, Upgrading to v0.3.0)
+  ([#29](https://github.com/juherr/nuxt-saas-starter/issues/29))
 - Creating an API key with a non-empty `metadata` is refused with 400 `METADATA_DISABLED`, and an
   empty or falsy one is not stored: keys belong to an organization and nothing reads their
   metadata ([#149](https://github.com/juherr/nuxt-saas-starter/issues/149))

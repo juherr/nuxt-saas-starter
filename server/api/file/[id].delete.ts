@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
       statusMessage: 'File ID is required'
     })
   }
-  const fileService = await createFileService()
+  const fileService = await createFileService(event)
 
   const file = await fileService.getFile(fileId)
 

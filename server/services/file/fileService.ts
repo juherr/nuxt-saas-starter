@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type { EventHandlerRequest, H3Event } from 'h3'
 import type { Buffer } from 'node:buffer'
 import type { DetectedType } from './contentSniffer'
 import type { FileManagerConfig, StorageProvider } from './types'
@@ -40,10 +41,16 @@ const getFileTypeFromMimeType = (mimeType: string) => {
 export class FileService {
   private storage: StorageProvider
   private now: () => Date
+  private db: () => ReturnType<typeof useDB>
 
-  constructor(storage: StorageProvider, now: () => Date = () => new Date()) {
+  /**
+   * `db` defaults to a new `useDB()` per call; routes pass `useDB(event)`
+   * so that every query of the request shares one connection.
+   */
+  constructor(storage: StorageProvider, now: () => Date = () => new Date(), db: () => ReturnType<typeof useDB> = () => useDB()) {
     this.storage = storage
     this.now = now
+    this.db = db
   }
 
   /**
@@ -69,7 +76,7 @@ export class FileService {
       })
     }
 
-    const db = await useDB()
+    const db = await this.db()
     const fileId = uuidv7()
     const fileName = buildStorageName(this.now(), uuidv7(), detectedType.extension)
     const originalName = sanitizeDisplayName(clientFileName)
@@ -141,7 +148,7 @@ export class FileService {
   }
 
   async getFile(id: string): Promise<FileRecord | null> {
-    const db = await useDB()
+    const db = await this.db()
     try {
       const [fileRecord] = await db.select().from(fileTable).where(eq(fileTable.id, id)).limit(1)
       return fileRecord || null
@@ -151,7 +158,7 @@ export class FileService {
   }
 
   async deleteFile(id: string, userId?: string, ipAddress?: string, userAgent?: string): Promise<boolean> {
-    const db = await useDB()
+    const db = await this.db()
     const file = await this.getFile(id)
 
     if (!file) {
@@ -193,7 +200,7 @@ export class FileService {
   }
 
   async getFilesByUser(userId: string, limit = 50, offset = 0): Promise<FileRecord[]> {
-    const db = await useDB()
+    const db = await this.db()
     return await db.select()
       .from(fileTable)
       .where(and(eq(fileTable.uploadedBy, userId), eq(fileTable.isActive, true)))
@@ -205,7 +212,8 @@ export class FileService {
 
 /**
  * Builds a FileService on the storage provider the runtime configuration
- * selects. Throws when that configuration is missing or incomplete.
+ * selects; with `event`, its queries go through `useDB(event)`. Throws when
+ * that configuration is missing or incomplete.
  */
-export const createFileService = async (): Promise<FileService> =>
-  new FileService(await createStorageProvider(useFileManagerConfig().storage))
+export const createFileService = async (event?: H3Event<EventHandlerRequest>): Promise<FileService> =>
+  new FileService(await createStorageProvider(useFileManagerConfig().storage), undefined, async () => useDB(event))

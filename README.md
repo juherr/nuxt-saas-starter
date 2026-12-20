@@ -128,6 +128,12 @@ or delete it (`DELETE FROM "api_key" WHERE "id" = '<key id>';`), then run the bu
 `npx nuxt db migrate` again. `GET /api/health` answers `503` until the foreign key exists. Disabled
 keys that belong to no organization are deleted by the query.
 
+v0.3.0 also adds the `upload_rate_limit` table, which holds the upload rate-limit counters when no
+Redis is configured ([#29](https://github.com/juherr/nuxt-saas-starter/issues/29)): run
+`pnpm db:generate` and apply the `CREATE TABLE` it emits. Counters kept in `hub:kv` by earlier
+releases are no longer read; they expire on their own (with `fs-lite`, the cron job of
+`docs/SELF_HOSTING_NODE.md` removes them).
+
 The two sections below describe the upgrade to v0.2.x. Run it with v0.2.x, not with this release:
 it relies on the link table and on the upgrade query of v0.2.x, which moves the linked keys.
 

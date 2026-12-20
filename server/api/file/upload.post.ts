@@ -3,6 +3,7 @@ import { readMultipartFormData } from 'h3'
 import { checkUploadContent } from '~~/server/services/file/contentSniffer'
 import { createFileService, useFileManagerConfig } from '~~/server/services/file/fileService'
 import { RateLimitUnavailableError, UploadRateLimiter } from '~~/server/services/file/rateLimiter'
+import { rateLimitStoreFor } from '~~/server/services/file/rateLimitStores'
 import {
   checkDeclaredBodyLength,
   MAX_FILES_PER_UPLOAD,
@@ -45,7 +46,7 @@ export default defineEventHandler(async (event) => {
   // Counts every attempt that passes the length check, valid or not.
   if (config.uploadRateLimit) {
     const { maxUploadsPerWindow, windowSizeMinutes } = config.uploadRateLimit
-    const rateLimiter = new UploadRateLimiter(windowSizeMinutes, maxUploadsPerWindow)
+    const rateLimiter = new UploadRateLimiter(windowSizeMinutes, maxUploadsPerWindow, rateLimitStoreFor(event))
 
     let result
     try {
@@ -112,7 +113,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const fileService = await createFileService()
+  const fileService = await createFileService(event)
 
   try {
     const file = await fileService.uploadFile(

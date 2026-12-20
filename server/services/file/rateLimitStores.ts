@@ -1,39 +1,9 @@
 // SPDX-License-Identifier: MIT
-import type { RateLimitResult, RateLimitStore } from './rateLimiter'
-import { cacheClient } from '~~/server/utils/drivers'
+import type { EventHandlerRequest, H3Event } from 'h3'
+import type { RateLimitStore } from './rateLimiter'
+import { sql } from 'drizzle-orm'
+import { useDB } from '~~/server/utils/db'
 import { getRedisClient } from '~~/server/utils/redis'
-
-/**
- * Serialises async sections per key within one process: each call waits
- * for the previous one on the same key, whatever its outcome.
- */
-export class KeyedLock {
-  private readonly tails = new Map<string, Promise<void>>()
-
-  get size() {
-    return this.tails.size
-  }
-
-  async run<T>(key: string, section: () => Promise<T>): Promise<T> {
-    const previous = this.tails.get(key) ?? Promise.resolve()
-    let release!: () => void
-    const current = new Promise<void>((resolve) => {
-      release = resolve
-    })
-    const tail = previous.then(() => current)
-    this.tails.set(key, tail)
-
-    await previous
-    try {
-      return await section()
-    } finally {
-      release()
-      if (this.tails.get(key) === tail) {
-        this.tails.delete(key)
-      }
-    }
-  }
-}
 
 /** Stored counter value, 0 when absent; throws on anything but a count. */
 const parseCounter = (key: string, raw: string | null): number => {
@@ -47,38 +17,58 @@ const parseCounter = (key: string, raw: string | null): number => {
   return count
 }
 
-export interface KvLike {
-  get: (key: string) => Promise<string | null>
-  set: (key: string, value: string, ttlSeconds: number) => Promise<void>
+/** What the Postgres store needs of a Drizzle database. */
+export interface SqlExecutor {
+  execute: (query: ReturnType<typeof sql>) => Promise<{ rows: Record<string, unknown>[] }>
+}
+
+/** Live count of the window at `key`, 0 when absent or expired. */
+const readCount = async (executor: SqlExecutor, key: string) => {
+  const { rows } = await executor.execute(sql`
+    SELECT count FROM upload_rate_limit WHERE key = ${key} AND expires_at > now()`)
+  const [row] = rows
+  return parseCounter(key, row ? String(row.count) : null)
 }
 
 /**
- * Store over a plain key-value backend (`hub:kv`), made atomic by a
- * per-key lock. Correct on a single instance only: two processes, or an
- * eventually consistent backend such as Cloudflare KV, can still race.
+ * Store over the `upload_rate_limit` table, used when no Redis is
+ * configured, on every preset (#29). One statement per reservation, so
+ * concurrent instances and Workers isolates cannot exceed the quota: the
+ * upsert adds `amount` only while the window's count stays within `max`,
+ * and starts the window again once its row has expired. A refusal returns
+ * no row and consumes nothing. Expired rows are deleted on the way.
  */
-export const createLockedKvStore = (kv: KvLike, lock = new KeyedLock()): RateLimitStore => {
-  const read = async (key: string) => parseCounter(key, await kv.get(key))
-
-  return {
-    read,
-    reserve: (key, amount, max, ttlMs) => lock.run(key, async (): Promise<RateLimitResult> => {
-      const count = await read(key)
-      if (count + amount > max) {
-        return { allowed: false, currentCount: count }
-      }
-      // Every write carries the time left in the bucket: a write without
-      // a TTL would drop the expiry on TTL-capable drivers (Redis), and a
-      // full-window TTL would extend it. unstorage TTLs are in seconds;
-      // the Cloudflare KV driver raises them to its 60 s minimum itself
-      // (unstorage/drivers/cloudflare-kv-binding.mjs:39), which is harmless
-      // because the bucket is part of the key.
-      const ttlSeconds = Math.max(1, Math.ceil(ttlMs / 1000))
-      await kv.set(key, String(count + amount), ttlSeconds)
-      return { allowed: true, currentCount: count + amount }
-    })
+export const createPostgresStore = (db: () => Promise<SqlExecutor>): RateLimitStore => ({
+  async reserve(key, amount, max, ttlMs) {
+    const executor = await db()
+    if (amount > max) {
+      return { allowed: false, currentCount: await readCount(executor, key) }
+    }
+    // Interval in whole milliseconds, at least 1, as the Redis store's PEXPIRE.
+    // double precision, not integer: a 30-day window exceeds 2^31 ms.
+    const ttl = Math.max(1, Math.ceil(ttlMs))
+    const { rows } = await executor.execute(sql`
+      INSERT INTO upload_rate_limit AS l (key, count, expires_at)
+      VALUES (${key}, ${amount}, now() + ${ttl}::double precision * interval '1 millisecond')
+      ON CONFLICT (key) DO UPDATE SET
+        count = CASE WHEN l.expires_at <= now() THEN excluded.count ELSE l.count + excluded.count END,
+        expires_at = CASE WHEN l.expires_at <= now() THEN excluded.expires_at ELSE l.expires_at END
+      WHERE (CASE WHEN l.expires_at <= now() THEN 0 ELSE l.count END) + excluded.count <= ${max}::integer
+      RETURNING count`)
+    // Housekeeping only: the reservation above has committed, so a failure
+    // here must not refuse the upload it allowed.
+    await executor.execute(sql`DELETE FROM upload_rate_limit WHERE expires_at < now() - interval '1 hour'`)
+      .catch((error: unknown) => console.warn('Upload rate limit cleanup failed:', error))
+    const [row] = rows
+    if (row) {
+      return { allowed: true, currentCount: parseCounter(key, String(row.count)) }
+    }
+    return { allowed: false, currentCount: await readCount(executor, key) }
+  },
+  async read(key) {
+    return readCount(await db(), key)
   }
-}
+})
 
 // KEYS[1] counter; ARGV amount, max, ttl in ms. Sets the expiry only when
 // the key has none (first hit, or a key left without one), and rolls the
@@ -117,24 +107,36 @@ export const createRedisStore = (redis: RedisLike): RateLimitStore => ({
   }
 })
 
+/** Redis when the run environment carries a Redis URL, else `postgres`. */
+const redisOr = (postgres: RateLimitStore): RateLimitStore => {
+  const pick = async () => {
+    const redis = await getRedisClient()
+    return redis ? createRedisStore(redis) : postgres
+  }
+  return {
+    reserve: async (...args) => (await pick()).reserve(...args),
+    read: async key => (await pick()).read(key)
+  }
+}
+
 let defaultStore: RateLimitStore | undefined
 
 /**
  * Process-wide store: Redis when the run environment carries a Redis URL
- * (see `resolveRedisUrl`), otherwise `hub:kv` behind an in-process lock.
- * Shared by every limiter so the lock covers concurrent requests.
+ * (`REDIS_URL`, or a `rediss://` `KV_URL`; see `resolveRedisUrl`),
+ * otherwise the `upload_rate_limit` table. Both are atomic across
+ * instances; hub:kv is not (Workers KV is eventually consistent and has
+ * no atomic increment).
  */
 export const defaultRateLimitStore = (): RateLimitStore => {
-  defaultStore ??= (() => {
-    const lockedKv = createLockedKvStore(cacheClient)
-    const pick = async () => {
-      const redis = await getRedisClient()
-      return redis ? createRedisStore(redis) : lockedKv
-    }
-    return {
-      reserve: async (...args) => (await pick()).reserve(...args),
-      read: async key => (await pick()).read(key)
-    }
-  })()
+  defaultStore ??= redisOr(createPostgresStore(useDB))
   return defaultStore
 }
+
+/**
+ * The same choice for one request: the table goes through `useDB(event)`,
+ * which the request's other queries reuse, instead of a new connection per
+ * reservation outside node-server.
+ */
+export const rateLimitStoreFor = (event: H3Event<EventHandlerRequest>): RateLimitStore =>
+  redisOr(createPostgresStore(async () => useDB(event)))

@@ -42,6 +42,7 @@
           { "context": "smoke-build-without-db", "integration_id": 15368 },
           { "context": "smoke-redis-at-runtime", "integration_id": 15368 },
           { "context": "smoke-cloudflare", "integration_id": 15368 },
+          { "context": "smoke-sentry", "integration_id": 15368 },
           { "context": "smoke-node", "integration_id": 15368 },
           { "context": "commitlint", "integration_id": 15368 },
           { "context": "codecov/patch", "integration_id": 254 },

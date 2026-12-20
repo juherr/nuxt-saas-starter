@@ -109,6 +109,12 @@ export const generateRuntimeConfig = (preset = 'node-server', { appVersion = '' 
     // organizations. A boolean default, so NUXT_PUBLIC_DEMO_MODE=true at
     // server start still turns it on.
     demoMode: process.env.NUXT_PUBLIC_DEMO_MODE === 'true',
+    // Optional error tracking (docs/SENTRY.md): empty DSN, Sentry stays off
+    sentry: {
+      dsn: process.env.NUXT_PUBLIC_SENTRY_DSN || '',
+      environment: process.env.NUXT_PUBLIC_SENTRY_ENVIRONMENT || '',
+      release: process.env.NUXT_PUBLIC_SENTRY_RELEASE || ''
+    },
     auth: {
       redirectUserTo: '/',
       redirectGuestTo: '/signin'

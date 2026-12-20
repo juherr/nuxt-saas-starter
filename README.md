@@ -352,6 +352,13 @@ when building from a source tree without `.git`. A shallow CI checkout
 fetches no tags: a release build needs `fetch-tags: true` on
 `actions/checkout`, or `NUXT_PUBLIC_APP_VERSION=${{ github.ref_name }}`.
 
+### Error Tracking
+
+Optional: set `NUXT_PUBLIC_SENTRY_DSN` at build time and at server start to
+report browser and server errors to Sentry, without cookies, headers, bodies or
+query strings. Unset, no Sentry code is built in. See
+[docs/SENTRY.md](docs/SENTRY.md).
+
 ### Recommended Hosting
 
 **Recommended stack:**

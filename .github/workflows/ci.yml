@@ -309,6 +309,50 @@ jobs:
             client-ip-headers.txt
             client-ip-body.txt
 
+  # Builds the Node server with the optional Sentry SDK (docs/SENTRY.md), a
+  # DSN pointing at a closed local port and no auth token, then checks the
+  # server starts and answers, the browser bundle carries the SDK and no
+  # source map is left in the output.
+  smoke-sentry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NUXT_PUBLIC_SENTRY_DSN: http://public@127.0.0.1:9/1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: ./.github/actions/setup
+      - name: Build with Sentry
+        run: pnpm build
+        env:
+          NUXT_NITRO_PRESET: node-server
+      - name: Check the build output
+        run: |
+          grep -rlq 'sentry.javascript.nuxt\|@sentry/' .output/public/_nuxt
+          if find .output -name '*.map' | grep -q .; then
+            echo 'source maps left in .output' >&2
+            find .output -name '*.map' >&2
+            exit 1
+          fi
+      - name: Start the server
+        run: node .output/server/index.mjs > server.log 2>&1 &
+        env:
+          PORT: 3000
+      - name: Wait for the server to answer
+        run: |
+          for _ in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/health || true)
+            if [ "$code" != "000" ]; then echo "health: $code"; exit 0; fi
+            sleep 2
+          done
+          cat server.log >&2
+          exit 1
+      - name: Upload the server log
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: smoke-sentry-server-log
+          path: server.log
+
   # Builds and starts the Node server against throwaway PostgreSQL and Redis
   # services, then checks the health endpoint, an email sign-in and an
   # authenticated SSR page under /<org-slug>/ (organization switch,

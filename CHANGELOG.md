@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Optional Sentry error tracking for the browser, the Node server and Cloudflare Workers, on when
+  `NUXT_PUBLIC_SENTRY_DSN` is set at build time: errors only, no user, cookie, header, body or query
+  string, and source maps uploaded then deleted when `SENTRY_AUTH_TOKEN` is set (`docs/SENTRY.md`)
+  ([#165](https://github.com/juherr/nuxt-saas-starter/issues/165))
+
 ### Changed
 
 - The members page and its invite form (seat and upgrade dialogs, toasts) are translated in English,

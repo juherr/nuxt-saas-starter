@@ -26,7 +26,7 @@ commit.
 
 ## What is never sent
 
-`shared/utils/sentry.ts` holds the options of the three runtimes:
+`shared/sentry.ts` holds the options of the three runtimes:
 
 - `SENTRY_DATA_COLLECTION` turns off what the SDK collects by default: the user
   and their IP address, cookies, request and response headers (so the
@@ -35,10 +35,13 @@ commit.
   tokens, OAuth codes), database query data and local variables of stack frames.
 - `scrubSentryEvent`, the last step before an event leaves the app, removes
   again the user and the request cookies, headers, body and query string that
-  an integration may have set, drops the query string and fragment of every URL
-  (request, transaction, breadcrumbs), masks a path segment of 20 or more
-  letters, digits, `-` or `_` (invitation ids, tokens, file keys) as
-  `[Filtered]`, and masks query values written inside error messages.
+  an integration may have set, and masks query values written inside error
+  messages.
+- Every URL of an event (request, transaction, breadcrumbs) loses its query
+  string and fragment, the secret routes of the access log
+  (`shared/utils/urlSecrets.ts`, such as the password reset token) are
+  redacted, and a path segment of 20 or more letters, digits, `-` or `_`
+  (invitation ids, tokens, file keys) is masked as `[Filtered]`.
 - Console breadcrumbs are dropped: a log line may print anything.
 
 No user, organization or tenant id is attached to events. The SDK also replaces
@@ -124,6 +127,6 @@ the browser bundle carries the SDK and no source map is left in `.output`.
 
 Leave `NUXT_PUBLIC_SENTRY_DSN` unset at build time: the module is not loaded
 and the SDK is not built in. To remove it from a fork for good, delete
-`app/sentry/`, `shared/utils/sentry.ts`, `tests/unit/sentry.test.ts`, the
+`app/sentry/`, `shared/sentry.ts`, `tests/unit/sentry.test.ts`, the
 `sentry` lines of `nuxt.config.ts` and `server/utils/runtimeConfig.ts`, the
 `smoke-sentry` CI job, and the `@sentry/nuxt` dependency.

@@ -2,7 +2,7 @@
 // Browser side of the optional Sentry error tracking (docs/SENTRY.md). Only
 // built when NUXT_PUBLIC_SENTRY_DSN is set at build time.
 import * as Sentry from '@sentry/nuxt'
-import { sentryInitOptions } from '~~/shared/utils/sentry'
+import { sentryInitOptions } from '~~/shared/sentry'
 
 const { sentry, appVersion } = useRuntimeConfig().public
 

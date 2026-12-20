@@ -328,11 +328,8 @@ jobs:
       - name: Check the build output
         run: |
           grep -rlq 'sentry.javascript.nuxt\|@sentry/' .output/public/_nuxt
-          if find .output -name '*.map' | grep -q .; then
-            echo 'source maps left in .output' >&2
-            find .output -name '*.map' >&2
-            exit 1
-          fi
+          maps=$(find .output -name '*.map')
+          [ -z "$maps" ] || { echo "source maps left in .output: $maps" >&2; exit 1; }
       - name: Start the server
         run: node .output/server/index.mjs > server.log 2>&1 &
         env:

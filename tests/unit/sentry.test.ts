@@ -6,10 +6,10 @@ import {
   scrubSentryEvent,
   scrubSentryText,
   scrubSentryUrl,
-  SENTRY_DATA_COLLECTION,
   sentryBeforeSend,
-  sentryInitOptions
-} from '~~/shared/utils/sentry'
+  sentryInitOptions,
+  sentrySettingsFrom
+} from '~~/shared/sentry'
 
 // Sentry is optional (docs/SENTRY.md). When on, an error event must not carry
 // the user, their cookies or headers, a request body, or a token from a URL.
@@ -26,11 +26,10 @@ describe('sentry options', () => {
     expect(options).toMatchObject({ enabled: true, environment: 'production', release: 'v0.4.0' })
     expect(options).not.toHaveProperty('tracesSampleRate')
     expect(options.integrations([{ name: 'Dedupe' }, { name: 'BrowserSession' }])).toEqual([{ name: 'Dedupe' }])
-    expect(options.dataCollection).toBe(SENTRY_DATA_COLLECTION)
   })
 
   it('collects no user, cookie, header, body or query data', () => {
-    expect(SENTRY_DATA_COLLECTION).toMatchObject({
+    expect(sentryInitOptions({ dsn: 'https://key@o1.ingest.sentry.io/1' }).dataCollection).toMatchObject({
       userInfo: false,
       cookies: false,
       httpHeaders: false,
@@ -40,12 +39,25 @@ describe('sentry options', () => {
       stackFrameVariables: false
     })
   })
+
+  it('reads the variables of .env.example, the release falling back to the app version, then the build', () => {
+    const vars: Record<string, string> = { NUXT_PUBLIC_SENTRY_DSN: 'dsn', NUXT_PUBLIC_SENTRY_ENVIRONMENT: 'staging' }
+    expect(sentrySettingsFrom(name => vars[name], 'v0.4.0')).toEqual({ dsn: 'dsn', environment: 'staging', release: 'v0.4.0' })
+    vars.NUXT_PUBLIC_APP_VERSION = 'v0.4.1'
+    expect(sentrySettingsFrom(name => vars[name], 'v0.4.0').release).toBe('v0.4.1')
+    vars.NUXT_PUBLIC_SENTRY_RELEASE = 'custom'
+    expect(sentrySettingsFrom(name => vars[name]).release).toBe('custom')
+  })
 })
 
 describe('sentry url scrubbing', () => {
   it('drops the query string and fragment', () => {
     expect(scrubSentryUrl('https://app.example.com/reset-password?token=abc123&x=1#top')).toBe('https://app.example.com/reset-password')
     expect(scrubSentryUrl('/api/auth/callback/github?code=oauth-code&state=s')).toBe('/api/auth/callback/github')
+  })
+
+  it('redacts the secret routes of the access log', () => {
+    expect(scrubSentryUrl('/api/auth/reset-password/short')).toBe('/api/auth/reset-password/:token')
   })
 
   it('masks a token or id in the path', () => {
@@ -89,12 +101,17 @@ describe('sentry event scrubbing', () => {
     expect(scrubbed.request).toEqual({ url: 'https://app.example.com/api/auth/reset-password', method: 'POST' })
   })
 
-  it('leaves no token in the transaction, the message, the exception or the breadcrumbs', () => {
-    const serialized = JSON.stringify(scrubSentryEvent(event))
+  it('leaves no token in the transaction, the message or the exception', () => {
+    const { breadcrumbs: _breadcrumbs, ...scrubbed } = scrubSentryEvent(event)
+    const serialized = JSON.stringify(scrubbed)
 
-    for (const secret of ['k1', 't1', 't2', 't3', 's1', 'b1', 'sig-777', 'p1', 'w1', 'olivia', '203.0.113.7'])
+    for (const secret of ['k1', 't1', 't2', 'b1', 'sig-777', 'p1', 'w1', 'olivia', '203.0.113.7'])
       expect(serialized).not.toContain(secret)
-    expect(scrubSentryEvent(event).breadcrumbs).toEqual([
+  })
+
+  it('drops console breadcrumbs and the query strings of the others', () => {
+    expect(event.breadcrumbs?.map(scrubSentryBreadcrumb)).toEqual([
+      null,
       { category: 'fetch', data: { url: '/api/auth/get-session', method: 'GET' } },
       { category: 'navigation', data: { from: '/signin', to: '/reset-password' } }
     ])
@@ -115,16 +132,22 @@ describe('sentry event scrubbing', () => {
 
 describe('sentry expected http errors', () => {
   const event: ErrorEvent = { type: undefined, message: 'boom' }
+  const fromMiddleware: ErrorEvent = {
+    type: undefined,
+    exception: { values: [{ type: 'Error', value: 'Unauthorized', mechanism: { type: 'auto.middleware.nuxt', handled: false } }] }
+  }
+  const httpError = (statusCode: number) => Object.assign(new Error('x'), { statusCode })
 
-  it('drops a redirect, a 401, a 403 or a 404 thrown by the app', () => {
+  it('drops a redirect, a 401, a 403 or a 404 the middleware wrapper reports', () => {
     for (const statusCode of [302, 401, 403, 404])
-      expect(sentryBeforeSend(event, { originalException: Object.assign(new Error('x'), { statusCode }) })).toBeNull()
-    expect(sentryBeforeSend(event, { originalException: { status: 401 } })).toBeNull()
+      expect(sentryBeforeSend(fromMiddleware, { originalException: httpError(statusCode) })).toBeNull()
+    expect(sentryBeforeSend(fromMiddleware, { originalException: { status: 401 } })).toBeNull()
   })
 
-  it('keeps a server error or an error without a status', () => {
-    expect(sentryBeforeSend(event, { originalException: Object.assign(new Error('x'), { statusCode: 500 }) })).toEqual(event)
-    expect(sentryBeforeSend(event, { originalException: new Error('x') })).toEqual(event)
+  it('keeps a server error, an error without a status and a 4xx reported elsewhere', () => {
+    expect(sentryBeforeSend(fromMiddleware, { originalException: httpError(500) })).toEqual(fromMiddleware)
+    expect(sentryBeforeSend(fromMiddleware, { originalException: new Error('x') })).toEqual(fromMiddleware)
+    expect(sentryBeforeSend(event, { originalException: httpError(404) })).toEqual(event)
     expect(sentryBeforeSend(event, {})).toEqual(event)
   })
 })

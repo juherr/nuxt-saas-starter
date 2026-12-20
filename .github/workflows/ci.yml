@@ -476,7 +476,7 @@ jobs:
       REDIS_URL: redis://localhost:6379
       NUXT_APP_URL: http://localhost:3000
       NUXT_PUBLIC_BASE_URL: http://localhost:3000
-      NUXT_APP_NAME: House of BetterAuth
+      NUXT_APP_NAME: Nuxt SaaS Starter
       NUXT_BETTER_AUTH_SECRET: ci-smoke-throwaway-secret-0123456789abcdef
       PORT: 3000
       NUXT_TEST_APP_URL: http://localhost:3000

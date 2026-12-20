@@ -27,6 +27,18 @@
         "createdAt": "Created At",
         "all": "All"
       }
+    },
+    "plans": {
+      "features": {
+        "singleSeat": "1 team member",
+        "basicFeatures": "Basic features",
+        "communitySupport": "Community support",
+        "teamSeats": "Invite your team, billed per seat",
+        "removeBranding": "Remove branding",
+        "everythingInPro": "Everything in Pro",
+        "apiAccess": "API access",
+        "prioritySupport": "Priority support"
+      }
     }
   },
   "zh-CN": {
@@ -56,6 +68,18 @@
         "status": "状态",
         "createdAt": "创建时间",
         "all": "全部"
+      }
+    },
+    "plans": {
+      "features": {
+        "singleSeat": "1 名团队成员",
+        "basicFeatures": "基础功能",
+        "communitySupport": "社区支持",
+        "teamSeats": "邀请团队成员，按席位计费",
+        "removeBranding": "移除品牌标识",
+        "everythingInPro": "包含 Pro 的全部功能",
+        "apiAccess": "API 访问",
+        "prioritySupport": "优先支持"
       }
     }
   },
@@ -87,6 +111,18 @@
         "createdAt": "作成日時",
         "all": "すべて"
       }
+    },
+    "plans": {
+      "features": {
+        "singleSeat": "チームメンバー1名",
+        "basicFeatures": "基本機能",
+        "communitySupport": "コミュニティサポート",
+        "teamSeats": "チームを招待（シート単位で課金）",
+        "removeBranding": "ブランド表示の削除",
+        "everythingInPro": "Proのすべての機能",
+        "apiAccess": "APIアクセス",
+        "prioritySupport": "優先サポート"
+      }
     }
   },
   "fr": {
@@ -116,6 +152,18 @@
         "status": "Statut",
         "createdAt": "Créé le",
         "all": "Tout"
+      }
+    },
+    "plans": {
+      "features": {
+        "singleSeat": "1 membre d’équipe",
+        "basicFeatures": "Fonctionnalités de base",
+        "communitySupport": "Support communautaire",
+        "teamSeats": "Invitez votre équipe, facturée par siège",
+        "removeBranding": "Suppression de la marque",
+        "everythingInPro": "Tout le plan Pro",
+        "apiAccess": "Accès à l’API",
+        "prioritySupport": "Support prioritaire"
       }
     }
   }

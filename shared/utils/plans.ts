@@ -22,12 +22,41 @@ export interface PlanVariant {
   seatPrice: number
 }
 
+/**
+ * What a plan allows. `seats` (read with `getSeatLimit`) caps the free tier in
+ * the invite form of app/components/members/InviteForm.vue, a UI check only;
+ * paid seats are the ones bought on the subscription. `removeBranding` and
+ * `apiAccess` are flags for the app built on it (`canAccess`/`canAccessFeature`).
+ */
 export interface FeatureLimits {
-  leads: number | null // null = unlimited
-  sms: boolean
-  stormMaps: boolean
+  seats: number | null // null = no cap, each extra seat is billed
   removeBranding: boolean
   apiAccess: boolean
+}
+
+/** The on/off limits, read with `canAccess` and `canAccessFeature`. */
+export type PlanFlag = Exclude<keyof FeatureLimits, 'seats'>
+
+/**
+ * Feature lines shown on the pricing and billing pages. Each label is the
+ * i18n message `planFeatureMessageKey(feature)` (app/i18n/global.json).
+ */
+export const PLAN_FEATURES = [
+  'singleSeat',
+  'basicFeatures',
+  'communitySupport',
+  'teamSeats',
+  'removeBranding',
+  'everythingInPro',
+  'apiAccess',
+  'prioritySupport'
+] as const
+
+export type PlanFeature = typeof PLAN_FEATURES[number]
+
+/** The i18n message key of a feature line's label. */
+export function planFeatureMessageKey(feature: PlanFeature): `plans.features.${PlanFeature}` {
+  return `plans.features.${feature}`
 }
 
 export interface PlanTier {
@@ -37,7 +66,7 @@ export interface PlanTier {
   monthly: PlanVariant
   yearly: PlanVariant
   trialDays: number
-  features: string[]
+  features: PlanFeature[]
   limits: FeatureLimits
 }
 
@@ -63,17 +92,9 @@ export const PLAN_TIERS: Record<Exclude<PlanKey, 'free'>, PlanTier> = {
       seatPrice: 79.99
     },
     trialDays: 14,
-    features: [
-      'Full CRM Access & Rich Data',
-      'In-app Estimate Runner',
-      'Standalone Usage (No WP needed)',
-      'Unlimited Team Members',
-      'Priority Support'
-    ],
+    features: ['teamSeats', 'removeBranding', 'prioritySupport'],
     limits: {
-      leads: null,
-      sms: false,
-      stormMaps: false,
+      seats: null,
       removeBranding: true,
       apiAccess: false
     }
@@ -95,17 +116,9 @@ export const PLAN_TIERS: Record<Exclude<PlanKey, 'free'>, PlanTier> = {
       seatPrice: 120.00
     },
     trialDays: 14,
-    features: [
-      'Everything in Pro',
-      'SMS Notifications',
-      'Storm Maps',
-      'API Access',
-      'Priority Support'
-    ],
+    features: ['everythingInPro', 'apiAccess', 'prioritySupport'],
     limits: {
-      leads: null,
-      sms: true,
-      stormMaps: true,
+      seats: null,
       removeBranding: true,
       apiAccess: true
     }
@@ -114,12 +127,12 @@ export const PLAN_TIERS: Record<Exclude<PlanKey, 'free'>, PlanTier> = {
 
 // Free tier limits (not in PLAN_TIERS since it's not purchasable)
 export const FREE_LIMITS: FeatureLimits = {
-  leads: 5,
-  sms: false,
-  stormMaps: false,
+  seats: 1,
   removeBranding: false,
   apiAccess: false
 }
+
+export const FREE_FEATURES: readonly PlanFeature[] = ['singleSeat', 'basicFeatures', 'communitySupport']
 
 // =============================================================================
 // LEGACY PLAN VERSIONS
@@ -293,12 +306,8 @@ export function getPlanTier(key: PlanKey): PlanTier | undefined {
 /**
  * Check if a plan has access to a feature
  */
-export function canAccess(planKey: PlanKey, feature: keyof FeatureLimits): boolean | number | null {
-  if (planKey === 'free') {
-    return FREE_LIMITS[feature]
-  }
-  const tier = PLAN_TIERS[planKey as Exclude<PlanKey, 'free'>]
-  return tier?.limits[feature] ?? FREE_LIMITS[feature]
+export function canAccess(planKey: PlanKey, feature: PlanFlag): boolean {
+  return planKey === 'free' ? FREE_LIMITS[feature] : PLAN_TIERS[planKey].limits[feature]
 }
 
 /**
@@ -337,9 +346,16 @@ export function getPlanLimits(planId: string | null | undefined): FeatureLimits 
 /**
  * Check if a specific plan ID has access to a feature (checks legacy overrides)
  */
-export function canAccessFeature(planId: string | null | undefined, feature: keyof FeatureLimits): boolean | number | null {
-  const limits = getPlanLimits(planId)
-  return limits[feature]
+export function canAccessFeature(planId: string | null | undefined, feature: PlanFlag): boolean {
+  return getPlanLimits(planId)[feature]
+}
+
+/**
+ * Seat cap of a plan ID: a number of seats, or `null` when seats are not
+ * capped (paid tiers, where each seat is bought on the subscription).
+ */
+export function getSeatLimit(planId: string | null | undefined): number | null {
+  return getPlanLimits(planId).seats
 }
 
 /**

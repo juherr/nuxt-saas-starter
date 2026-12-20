@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <script setup lang="ts">
 import type { PlanInterval, PlanKey } from '~~/shared/utils/plans'
-import { getTierForInterval, PLAN_TIERS, resolveUpgradePlanName } from '~~/shared/utils/plans'
+import { getTierForInterval, PLAN_TIERS, planFeatureMessageKey, resolveUpgradePlanName } from '~~/shared/utils/plans'
 
 const props = defineProps<{
   open: boolean
@@ -20,6 +20,7 @@ const selectedTier = ref<Exclude<PlanKey, 'free'>>('pro')
 const selectedInterval = ref<'month' | 'year'>('month')
 const loading = ref(false)
 const toast = useToast()
+const { t } = useI18n()
 
 // Use shared payment status composable
 const { isPaymentFailed: hasPastDueSubscription, hasUsedTrial, organizationId } = usePaymentStatus()
@@ -262,7 +263,7 @@ async function handleUpgrade() {
                   name="i-lucide-check"
                   class="w-4 h-4 text-green-500 mt-0.5 shrink-0"
                 />
-                <span class="text-muted-foreground">{{ feature }}</span>
+                <span class="text-muted-foreground">{{ t(planFeatureMessageKey(feature)) }}</span>
               </li>
             </ul>
           </div>
@@ -368,7 +369,7 @@ async function handleUpgrade() {
                     name="i-lucide-check"
                     class="w-4 h-4 text-green-500 mt-0.5 shrink-0"
                   />
-                  <span class="text-muted-foreground">{{ feature }}</span>
+                  <span class="text-muted-foreground">{{ t(planFeatureMessageKey(feature)) }}</span>
                 </li>
               </ul>
             </div>

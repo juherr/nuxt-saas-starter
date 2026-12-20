@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import type { ModuleOptions as SentryModuleOptions } from '@sentry/nuxt/module'
 import type { NuxtPage } from 'nuxt/schema'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,6 +20,32 @@ const appVersion = resolveAppVersion({
   ...readGitVersionInfo(fileURLToPath(new URL('.', import.meta.url)))
 })
 
+// Optional Sentry error tracking (docs/SENTRY.md): the SDK is only built in
+// when a DSN is set at build time, so other builds ship none of it. Source
+// maps are only generated, uploaded and then deleted with an auth token.
+const sentryEnabled = !!process.env.NUXT_PUBLIC_SENTRY_DSN
+const sentryUploadsSourceMaps = sentryEnabled && !!process.env.SENTRY_AUTH_TOKEN
+const sentryModule: [string, SentryModuleOptions] = ['@sentry/nuxt/module', {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  // No usage data about this build is sent to Sentry
+  telemetry: false,
+  // app/sentry/sentry.{client,server,cloudflare}.config.ts, type-checked with the app
+  configDir: '~/sentry',
+  release: { name: appVersion },
+  // Tracing is off, so the libraries need no tracing hooks. The hooks also
+  // bundle pg, whose postgres-interval then imports `xtend/mutable` without
+  // an extension, which Node refuses at server start.
+  buildTimeInstrumentation: false,
+  sourcemaps: {
+    upload: sentryUploadsSourceMaps,
+    injectDebugIds: sentryUploadsSourceMaps,
+    // Never served: every map leaves the build output, uploaded or not
+    delete: true
+  }
+}]
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-12-10',
   devtools: { enabled: true },
@@ -30,7 +57,8 @@ export default defineNuxtConfig({
     '@nuxtjs/seo',
     'nuxt-echarts',
     ...(process.env.NODE_ENV === 'test' ? ['@nuxt/test-utils/module'] : []),
-    '@nuxthub/core'
+    '@nuxthub/core',
+    ...(sentryEnabled ? [sentryModule] : [])
   ],
   hub: {
     db: {
@@ -142,6 +170,9 @@ export default defineNuxtConfig({
   },
   nitro: {
     preset: effectiveNitroPreset,
+    // Release of the Sentry server events when no variable names one: the
+    // Worker gets no release from the Sentry build plugin (docs/SENTRY.md)
+    replace: sentryEnabled ? { 'process.env.SENTRY_BUILD_RELEASE': JSON.stringify(appVersion) } : undefined,
     ...(effectiveNitroPreset === 'cloudflare-module'
       ? {
           cloudflare: {
@@ -168,10 +199,10 @@ export default defineNuxtConfig({
         }]
       : undefined
   },
-  sourcemap: {
-    server: false,
-    client: false
-  },
+  // 'hidden' writes client maps without a sourceMappingURL comment
+  sourcemap: sentryUploadsSourceMaps
+    ? { server: true, client: 'hidden' }
+    : { server: false, client: false },
   $production: {
     build: {
       transpile: ['zod']

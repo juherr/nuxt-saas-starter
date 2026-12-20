@@ -7,6 +7,7 @@
  * fragment or a secret path segment: those can hold reset tokens, OAuth codes
  * or session identifiers.
  */
+import { cutUrlQuery, redactSecretPathSegments } from '~~/shared/utils/urlSecrets'
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error'
 export type LogFormat = 'text' | 'json'
@@ -58,44 +59,6 @@ const ABSOLUTE_URL = /^[a-z][a-z\d+.-]*:\/\/[^/?#]*/i
 const UNSAFE_CHARS = /[\x00-\x20\x7F-\x9F\u2028\u2029]/g
 
 /**
- * Routes that carry a secret in the path itself: a value whose possession
- * grants an action, not an identifier. Everything after `prefix` is
- * replaced with `placeholder`, named after the route parameter.
- *
- * - `/api/auth/reset-password/:token`: better-auth's password reset link
- *   (`requestPasswordResetCallback`, better-auth 1.4.1).
- *
- * Other dynamic routes carry identifiers that need a session to act on, and
- * other better-auth tokens travel in the query, which is never logged.
- */
-const SECRET_PATH_ROUTES: readonly { prefix: readonly string[], placeholder: string }[] = [
-  { prefix: ['api', 'auth', 'reset-password'], placeholder: ':token' }
-]
-
-// One or more raw or percent-encoded slashes.
-const SEPARATOR = '(?:/|%2F)+'
-
-// Deliberately broader than the router: the prefix matches in any case, after
-// any leading segments (an `app.baseURL`), across repeated or encoded slashes.
-const SECRET_PATH_PATTERNS = SECRET_PATH_ROUTES.map(({ prefix, placeholder }) => ({
-  pattern: new RegExp(`((?:^|/|%2F)${prefix.join(SEPARATOR)}${SEPARATOR}).+$`, 'i'),
-  placeholder
-}))
-
-function redactSecretSegments(path: string): string {
-  return SECRET_PATH_PATTERNS.reduce(
-    (redacted, { pattern, placeholder }) => redacted.replace(pattern, (_match, kept: string) => `${kept}${placeholder}`),
-    path
-  )
-}
-
-/** Cuts a URL at the first raw `?` or `#`. */
-function cutQuery(url: string): string {
-  const cut = url.search(/[?#]/)
-  return cut === -1 ? url : url.slice(0, cut)
-}
-
-/**
  * Returns the path of a request URL without its query string or fragment,
  * with the secret segments of `SECRET_PATH_ROUTES` replaced by a placeholder.
  *
@@ -106,7 +69,7 @@ function cutQuery(url: string): string {
  * URL keeps only its pathname.
  */
 export function sanitizeLogPath(url: string): string {
-  const path = redactSecretSegments(cutQuery(url).replace(ABSOLUTE_URL, ''))
+  const path = redactSecretPathSegments(cutUrlQuery(url).replace(ABSOLUTE_URL, ''))
   // Percent-encoded as UTF-8 bytes, like the rest of the path: `%0A`, `%C2%85`, `%E2%80%A8`.
   const escaped = path.replace(UNSAFE_CHARS, encodeURIComponent)
   return escaped.startsWith('/') ? escaped : `/${escaped}`
@@ -154,7 +117,7 @@ const NUXT_ERROR_PAGE_PATH = /\/__nuxt_error$/
  * `/__nuxt_error` with that header remains unlogged.
  */
 export function isNuxtErrorPageSubrequest({ path, nuxtErrorHeader, internal }: NuxtErrorPageRequest): boolean {
-  return internal && !!nuxtErrorHeader && NUXT_ERROR_PAGE_PATH.test(cutQuery(path))
+  return internal && !!nuxtErrorHeader && NUXT_ERROR_PAGE_PATH.test(cutUrlQuery(path))
 }
 
 const SAFE_REQUEST_ID = /^[\w.:-]{1,128}$/

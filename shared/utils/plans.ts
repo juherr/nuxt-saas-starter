@@ -307,11 +307,7 @@ export function getPlanTier(key: PlanKey): PlanTier | undefined {
  * Check if a plan has access to a feature
  */
 export function canAccess(planKey: PlanKey, feature: PlanFlag): boolean {
-  if (planKey === 'free') {
-    return FREE_LIMITS[feature]
-  }
-  const tier = PLAN_TIERS[planKey as Exclude<PlanKey, 'free'>]
-  return tier ? tier.limits[feature] : FREE_LIMITS[feature]
+  return planKey === 'free' ? FREE_LIMITS[feature] : PLAN_TIERS[planKey].limits[feature]
 }
 
 /**

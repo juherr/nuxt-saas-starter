@@ -16,6 +16,12 @@ const createFileService = vi.hoisted(() => vi.fn(async () => fileService))
 vi.mock('~~/server/services/file/fileService', () => ({ createFileService }))
 const settledUpgrade = { context: { body: { plan: 'pro', customerType: 'organization', referenceId: 'org-1', seats: 3 } } }
 const checkoutSeatsOverride = vi.hoisted(() => vi.fn())
+const isStripeConfigured = vi.hoisted(() => vi.fn(() => false))
+const seatLimit = vi.hoisted(() => ({
+  assertSeatForNewMember: vi.fn(async (_organizationId: string) => {}),
+  organizationInvitationLimit: vi.fn(async (_organizationId: string) => 2)
+}))
+vi.mock('~~/server/utils/seatLimit', () => seatLimit)
 
 vi.mock('better-auth', async importOriginal => ({
   ...await importOriginal<typeof import('better-auth')>(),
@@ -42,7 +48,7 @@ vi.mock('~~/server/utils/stripe', () => ({
   canAccessOrganizationBilling: async () => true,
   checkoutSeatsOverride,
   createStripeClient: vi.fn(),
-  isStripeConfigured: () => false,
+  isStripeConfigured,
   resolveUpgradeReferenceId: () => 'org-1',
   setupStripe: vi.fn()
 }))
@@ -147,6 +153,37 @@ describe('the organization create hook', () => {
     const result = await organizationHooks().beforeCreateOrganization({ organization, user })
 
     expect(result).toBeUndefined()
+  })
+})
+
+describe('the organization seat limits', () => {
+  const organizationOptions = (auth: any) => auth.plugins.find((plugin: any) => plugin.id === 'organization').options
+
+  // Without billing, seats cannot be bought: the plugin's defaults apply.
+  it('keeps the plugin defaults when Stripe is not configured', () => {
+    expect(organizationOptions(options).invitationLimit).toBeUndefined()
+    expect(organizationOptions(options).organizationHooks.beforeAddMember).toBeUndefined()
+    expect(organizationOptions(options).organizationHooks.beforeAcceptInvitation).toBeUndefined()
+  })
+
+  it('checks the organization\'s seats on invitations and new members when Stripe is configured', async () => {
+    isStripeConfigured.mockReturnValue(true)
+    try {
+      const organizationPlugin = organizationOptions(createBetterAuth())
+      const organization = { id: 'org-1' }
+
+      // membershipLimit stays a number: as a function, better-auth lists at most 100 members.
+      expect(organizationPlugin.membershipLimit).toBeUndefined()
+      await expect(organizationPlugin.invitationLimit({ user: { id: 'user-1' }, organization, member: {} })).resolves.toBe(2)
+      expect(seatLimit.organizationInvitationLimit).toHaveBeenCalledWith('org-1')
+
+      await organizationPlugin.organizationHooks.beforeAddMember({ member: {}, user: {}, organization })
+      await organizationPlugin.organizationHooks.beforeAcceptInvitation({ invitation: {}, user: {}, organization })
+      expect(seatLimit.assertSeatForNewMember).toHaveBeenCalledTimes(2)
+      expect(seatLimit.assertSeatForNewMember).toHaveBeenCalledWith('org-1')
+    } finally {
+      isStripeConfigured.mockReturnValue(false)
+    }
   })
 })
 

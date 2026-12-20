@@ -70,7 +70,7 @@ const screenshots = [
   {
     label: t('home.screenshots.dashboard'),
     key: 'dashboard',
-    src: '/screenshots/dashboard.png',
+    src: '/screenshots/dashboard.webp',
     width: 3038,
     height: 1222
   },
@@ -84,21 +84,21 @@ const screenshots = [
   {
     label: t('home.screenshots.subscription'),
     key: 'subscription',
-    src: '/screenshots/subscription.png',
+    src: '/screenshots/subscription.webp',
     width: 2268,
     height: 1058
   },
   {
     label: t('home.screenshots.pricing'),
     key: 'pricing',
-    src: '/screenshots/pricing.png',
+    src: '/screenshots/pricing.webp',
     width: 2154,
     height: 1356
   },
   {
     label: t('home.screenshots.signin'),
     key: 'signin',
-    src: '/screenshots/signin.png',
+    src: '/screenshots/signin.webp',
     width: 1656,
     height: 1366
   }

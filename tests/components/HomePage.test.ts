@@ -31,11 +31,11 @@ describe('home page screenshots', () => {
     const images = wrapper.findAll('[role="tabpanel"] img')
 
     expect(images.map(image => image.attributes('src'))).toEqual([
-      '/screenshots/dashboard.png',
+      '/screenshots/dashboard.webp',
       '/screenshots/users.webp',
-      '/screenshots/subscription.png',
-      '/screenshots/pricing.png',
-      '/screenshots/signin.png'
+      '/screenshots/subscription.webp',
+      '/screenshots/pricing.webp',
+      '/screenshots/signin.webp'
     ])
     for (const image of images) {
       expect(image.attributes('loading')).toBeUndefined()

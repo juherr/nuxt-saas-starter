@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The home page screenshots are WebP, about 230 KB instead of 870 KB, and the unused screenshots
+  are gone ([#117](https://github.com/juherr/nuxt-saas-starter/issues/117))
 - The starter presents itself as **Nuxt SaaS Starter**, with a new layered logo, favicons and web
   app icons, instead of the upstream HouseOfBetterAuth identity. `.env.example` uses `example.com`
   addresses and `nuxt_saas_starter` databases; existing `.env` files are not affected. The upstream
@@ -23,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The home page Open Graph and Twitter image, `/screenshots/home.webp`, exists
+  ([#117](https://github.com/juherr/nuxt-saas-starter/issues/117))
 - The `favicon-96x96.png` icon declared in `nuxt.config.ts` exists
   ([#116](https://github.com/juherr/nuxt-saas-starter/issues/116))
 - The onboarding page renders inside the default layout, with the navbar, footer, language and

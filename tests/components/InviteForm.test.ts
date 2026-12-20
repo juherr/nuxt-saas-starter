@@ -45,6 +45,7 @@ mockNuxtImport('useAuth', () => () => ({
 describe('invite form on a free organization', () => {
   beforeEach(() => {
     inviteMember.mockReset()
+    toastAdd.mockReset()
   })
 
   it('opens the upgrade dialog instead of inviting past the free seat', async () => {
@@ -58,6 +59,15 @@ describe('invite form on a free organization', () => {
     expect(inviteMember).not.toHaveBeenCalled()
     expect(wrapper.findComponent({ name: 'BillingUpgradeModal' }).props('open')).toBe(true)
     expect(document.body.textContent).toContain('Priority support')
+  })
+
+  it('reports a checkout that fails to start', async () => {
+    const wrapper = await mountSuspended(InviteForm, { props: { canManage: true } })
+
+    wrapper.findComponent({ name: 'BillingUpgradeModal' }).vm.$emit('upgraded')
+    await vi.waitFor(() => expect(toastAdd).toHaveBeenCalled())
+
+    expect(toastAdd.mock.calls.at(-1)?.[0]).toMatchObject({ title: 'Failed to start checkout', color: 'error' })
   })
 
   it('lists the translated plan features in the upgrade dialog', async () => {

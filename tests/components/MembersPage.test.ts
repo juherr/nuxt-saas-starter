@@ -18,7 +18,8 @@ interface RoleMenuItem {
   onUpdateChecked: (checked: boolean) => void
 }
 
-const { updateMemberRole, removeMember, cancelInvitation, fetchSession, toastAdd, memberState } = vi.hoisted(() => ({
+const { updateMemberRole, removeMember, cancelInvitation, fetchSession, toastAdd, copy, memberState } = vi.hoisted(() => ({
+  copy: vi.fn(async () => {}),
   updateMemberRole: vi.fn(),
   removeMember: vi.fn(),
   cancelInvitation: vi.fn(),
@@ -48,6 +49,11 @@ function translate(key: string, params: Record<string, unknown> = {}) {
     ? node.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? ''))
     : key
 }
+
+vi.mock('@vueuse/core', async importOriginal => ({
+  ...await importOriginal<typeof import('@vueuse/core')>(),
+  useClipboard: () => ({ copy })
+}))
 
 mockNuxtImport('useI18n', () => () => ({ t: translate }))
 mockNuxtImport('useToast', () => () => ({ add: toastAdd }))
@@ -222,6 +228,27 @@ describe('members page actions', () => {
 
     expect(wrapper.text()).toContain('Invitations en attente')
     expect(wrapper.text()).toContain('Rôle : Administrateur')
+  })
+
+  it('copies an invitation link and says so', async () => {
+    const wrapper = await mountPage()
+
+    await button(wrapper, 'Copier le lien d’invitation').trigger('click')
+    await flushPromises()
+
+    expect(copy).toHaveBeenCalledWith(expect.stringContaining('inv-1'))
+    expect(toastTitles()).toEqual([messages.fr.members.toast.linkCopied])
+  })
+
+  it('keeps the invitation and the member when the confirmation is declined', async () => {
+    vi.stubGlobal('confirm', vi.fn(() => false))
+    const wrapper = await mountPage()
+
+    await button(wrapper, 'Révoquer l’invitation').trigger('click')
+    await flushPromises()
+
+    expect(cancelInvitation).not.toHaveBeenCalled()
+    expect(toastAdd).not.toHaveBeenCalled()
   })
 
   it('translates the refresh toasts', async () => {

@@ -4,7 +4,7 @@ import { subscription as subscriptionTable } from '~~/server/db/schema'
 import { findOrganization, selectActiveSubscription } from '~~/server/utils/billing'
 import { useDB } from '~~/server/utils/db'
 import { requireAuthSession, requireOrganizationRole } from '~~/server/utils/organizationAccess'
-import { countSeatsInUse } from '~~/server/utils/seatLimit'
+import { assertSeatDowngradeAllowed } from '~~/server/utils/seatLimit'
 import { createStripeClient } from '~~/server/utils/stripe'
 import { sendSubscriptionUpdatedEmail } from '~~/server/utils/stripeEmails'
 import { requireSubscriptionItem } from '~~/server/utils/stripeSubscriptionItem'
@@ -42,17 +42,6 @@ export default defineEventHandler(async (event) => {
 
   const stripe = createStripeClient()
 
-  // The billing page checks this too, but a direct call must not pay for
-  // fewer seats than the members and pending invitations hold.
-  const seatsInUse = await countSeatsInUse(organizationId)
-  if (seats < seatsInUse) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Seats below the members and pending invitations',
-      message: `You cannot reduce seats below your current members and pending invitations (${seatsInUse}). Remove members or revoke invitations first.`
-    })
-  }
-
   // Find active or trialing subscription
   const subscription = await selectActiveSubscription(stripe, db, org)
 
@@ -72,6 +61,8 @@ export default defineEventHandler(async (event) => {
   const subscriptionItemId = currentItem.id
   const currentSeats = currentItem.quantity || 1
   const isDowngrade = seats < currentSeats
+  // A direct call must not bill fewer seats than the organization uses.
+  await assertSeatDowngradeAllowed(organizationId, seats, currentSeats)
 
   // Update subscription params
   // For downgrades: use 'none' - no proration, no credit (seats just reduce)

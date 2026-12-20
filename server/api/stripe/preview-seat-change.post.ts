@@ -4,6 +4,7 @@ import { subscription as subscriptionTable } from '~~/server/db/schema'
 import { findOrganization, selectActiveSubscription } from '~~/server/utils/billing'
 import { useDB } from '~~/server/utils/db'
 import { requireAuthSession, requireOrganizationRole } from '~~/server/utils/organizationAccess'
+import { assertSeatDowngradeAllowed } from '~~/server/utils/seatLimit'
 import { createStripeClient } from '~~/server/utils/stripe'
 import { requireSubscriptionItem } from '~~/server/utils/stripeSubscriptionItem'
 import { getStripeSubscriptionPeriodEndSeconds } from '~~/server/utils/stripeSubscriptionPeriod'
@@ -42,6 +43,8 @@ export default defineEventHandler(async (event) => {
 
   // Find subscription
   const subscription = await selectActiveSubscription(stripe, db, org)
+  // Refused here too, so the billing page stops before showing a price.
+  await assertSeatDowngradeAllowed(organizationId, seats, subscription.items.data[0]?.quantity || 1)
 
   // If currently trialing, calculate locally and return immediately (No Proration/Stripe API needed)
   if (subscription.status === 'trialing') {

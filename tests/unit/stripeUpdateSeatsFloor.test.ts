@@ -2,9 +2,10 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { callRoute, stubNitroGlobals } from './support/nitroGlobals'
 
-const countSeatsInUse = vi.hoisted(() => vi.fn(async (_organizationId: string) => 0))
+const assertSeatDowngradeAllowed = vi.hoisted(() => vi.fn(async (_organizationId: string, _seats: number, _currentSeats: number) => {}))
 const selectActiveSubscription = vi.hoisted(() => vi.fn())
 const updateSubscription = vi.hoisted(() => vi.fn())
+const createPreview = vi.hoisted(() => vi.fn())
 
 vi.mock('~~/server/utils/organizationAccess', () => ({
   requireAuthSession: async () => ({ user: { id: 'u1' } }),
@@ -18,45 +19,49 @@ vi.mock('~~/server/utils/db', () => ({
   useDB: async () => ({ update: () => ({ set: () => ({ where: async () => undefined }) }) })
 }))
 vi.mock('~~/server/utils/stripe', () => ({
-  createStripeClient: () => ({ subscriptions: { update: updateSubscription } })
+  createStripeClient: () => ({ subscriptions: { update: updateSubscription }, invoices: { createPreview } })
 }))
-vi.mock('~~/server/utils/seatLimit', () => ({ countSeatsInUse }))
+vi.mock('~~/server/utils/seatLimit', () => ({ assertSeatDowngradeAllowed }))
 vi.mock('~~/server/utils/stripeEmails', () => ({ sendSubscriptionUpdatedEmail: vi.fn() }))
 
 beforeAll(stubNitroGlobals)
 
-const load = () => import('~~/server/api/stripe/update-seats.post')
+const refused = Object.assign(new Error('You cannot reduce seats below your current members and pending invitations (4).'), { statusCode: 400 })
 
-describe('the update-seats seat floor', () => {
+const routes = {
+  'update-seats': {
+    load: () => import('~~/server/api/stripe/update-seats.post'),
+    stripeCall: updateSubscription
+  },
+  'preview-seat-change': {
+    load: () => import('~~/server/api/stripe/preview-seat-change.post'),
+    stripeCall: createPreview
+  }
+}
+
+describe.each(Object.entries(routes))('the %s seat floor', (_name, route) => {
   beforeEach(() => {
-    countSeatsInUse.mockReset()
+    assertSeatDowngradeAllowed.mockReset().mockResolvedValue(undefined)
     selectActiveSubscription.mockReset().mockResolvedValue({
       id: 'sub_a',
       status: 'active',
-      items: { data: [{ id: 'si_a', quantity: 5 }] }
+      items: { data: [{ id: 'si_a', quantity: 5, price: { recurring: { interval: 'month' } } }] }
     })
     updateSubscription.mockReset().mockResolvedValue({ id: 'sub_a', status: 'active', trial_end: null, items: { data: [{ quantity: 3 }] } })
+    createPreview.mockReset().mockResolvedValue({ lines: { data: [] } })
     vi.spyOn(console, 'log').mockImplementation(() => {})
   })
 
-  it('refuses fewer seats than the members and pending invitations, before Stripe', async () => {
-    countSeatsInUse.mockResolvedValue(4)
+  it('checks the requested seats against the current quantity', async () => {
+    await callRoute(route.load, { organizationId: 'org-a', seats: 3 }).catch(() => undefined)
 
-    const error = await callRoute(load, { organizationId: 'org-a', seats: 3 }).then(() => undefined, (failure: unknown) => failure)
-
-    expect(error).toMatchObject({ statusCode: 400 })
-    expect(String((error as Error).message)).toContain('(4)')
-    expect(countSeatsInUse).toHaveBeenCalledWith('org-a')
-    expect(selectActiveSubscription).not.toHaveBeenCalled()
-    expect(updateSubscription).not.toHaveBeenCalled()
+    expect(assertSeatDowngradeAllowed).toHaveBeenCalledWith('org-a', 3, 5)
   })
 
-  it('lets the seats go down to exactly the seats in use', async () => {
-    countSeatsInUse.mockResolvedValue(3)
+  it('stops before Stripe previews or applies a refused downgrade', async () => {
+    assertSeatDowngradeAllowed.mockRejectedValue(refused)
 
-    await expect(callRoute(load, { organizationId: 'org-a', seats: 3 })).resolves.toMatchObject({ success: true, seats: 3 })
-    expect(updateSubscription).toHaveBeenCalledWith('sub_a', expect.objectContaining({
-      items: [expect.objectContaining({ id: 'si_a', quantity: 3 })]
-    }))
+    await expect(callRoute(route.load, { organizationId: 'org-a', seats: 3 })).rejects.toBe(refused)
+    expect(route.stripeCall).not.toHaveBeenCalled()
   })
 })

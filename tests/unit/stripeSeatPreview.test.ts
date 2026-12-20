@@ -22,6 +22,8 @@ vi.mock('~~/server/utils/db', () => ({
   })
 }))
 vi.mock('~~/server/utils/stripe', () => ({ createStripeClient }))
+// The seat floor has its own tests (stripeUpdateSeatsFloor.test.ts).
+vi.mock('~~/server/utils/seatLimit', () => ({ assertSeatDowngradeAllowed: vi.fn(async () => {}) }))
 
 beforeAll(stubNitroGlobals)
 

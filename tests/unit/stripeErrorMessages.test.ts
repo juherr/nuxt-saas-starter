@@ -34,7 +34,7 @@ vi.mock('~~/server/utils/stripe', () => ({
   addPaymentLog: vi.fn()
 }))
 // The seat floor has its own tests (stripeUpdateSeatsFloor.test.ts).
-vi.mock('~~/server/utils/seatLimit', () => ({ countSeatsInUse: vi.fn(async () => 0) }))
+vi.mock('~~/server/utils/seatLimit', () => ({ assertSeatDowngradeAllowed: vi.fn(async () => {}) }))
 vi.mock('~~/server/utils/stripeEmails', () => ({
   sendSubscriptionResumedEmail: vi.fn(),
   sendSubscriptionUpdatedEmail: vi.fn()

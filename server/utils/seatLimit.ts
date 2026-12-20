@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { APIError } from 'better-auth/api'
-import { and, count, eq, inArray } from 'drizzle-orm'
+import { and, count, eq, gt, inArray } from 'drizzle-orm'
 import { invitation, member, subscription } from '~~/server/db/schema'
 import { FREE_LIMITS } from '~~/shared/utils/plans'
 import { getDB } from './db'
@@ -73,8 +73,9 @@ export async function organizationInvitationLimit(organizationId: string): Promi
 }
 
 /**
- * Seats the organization uses: its members plus its pending invitations, the
- * floor of a seat downgrade (`POST /api/stripe/update-seats`).
+ * Seats the organization uses: its members plus its pending invitations that
+ * have not expired (better-auth leaves an expired one `pending`, and its own
+ * invitation limit skips it too).
  */
 export async function countSeatsInUse(organizationId: string): Promise<number> {
   const [members, [pending]] = await Promise.all([
@@ -82,7 +83,30 @@ export async function countSeatsInUse(organizationId: string): Promise<number> {
     getDB()
       .select({ value: count() })
       .from(invitation)
-      .where(and(eq(invitation.organizationId, organizationId), eq(invitation.status, 'pending')))
+      .where(and(
+        eq(invitation.organizationId, organizationId),
+        eq(invitation.status, 'pending'),
+        gt(invitation.expiresAt, new Date())
+      ))
   ])
   return members + (pending?.value ?? 0)
+}
+
+/**
+ * Refuses (400) a seat downgrade below the seats in use, before Stripe is
+ * asked to preview or apply it. Raising the seats, or keeping them, is never
+ * refused, even when they stay below the seats in use.
+ */
+export async function assertSeatDowngradeAllowed(organizationId: string, seats: number, currentSeats: number): Promise<void> {
+  if (seats >= currentSeats) {
+    return
+  }
+  const seatsInUse = await countSeatsInUse(organizationId)
+  if (seats < seatsInUse) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Seats below the members and pending invitations',
+      message: `You cannot reduce seats below your current members and pending invitations (${seatsInUse}). Remove members or revoke invitations first.`
+    })
+  }
 }

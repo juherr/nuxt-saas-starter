@@ -122,10 +122,14 @@ const seatCap = getSeatLimit(subscription.plan)
 ### Seat cap
 
 With Stripe configured, `server/utils/seatLimit.ts` gives the better-auth organization plugin its
-`invitationLimit` and `membershipLimit`, so a direct API call meets the same cap as the invite form:
+`invitationLimit` and the `beforeAddMember` and `beforeAcceptInvitation` hooks, so a direct API call
+meets the same cap as the invite form:
 
-- The cap is `FREE_LIMITS.seats` for an organization without an `active` or `trialing`
-  subscription, else the subscription's purchased `seats` (at least 1). `null` means no cap.
+- The cap is `FREE_LIMITS.seats` for an organization without an `active`, `trialing` or `past_due`
+  subscription (`past_due` keeps the seats while Stripe retries the payment), else the
+  subscription's purchased `seats` (at least 1). `null` means no cap.
+- `membershipLimit` keeps the plugin default (100 members): as a function, it would make
+  better-auth list at most 100 members.
 - `POST /api/auth/organization/invite-member` is refused with `INVITATION_LIMIT_REACHED` (403) once
   members plus pending invitations fill the seats; resending a pending invitation is not counted.
 - Accepting an invitation or adding a member is refused with `ORGANIZATION_MEMBERSHIP_LIMIT_REACHED`

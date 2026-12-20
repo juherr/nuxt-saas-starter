@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: MIT
+import { APIError } from 'better-auth/api'
 import { and, count, eq, inArray } from 'drizzle-orm'
 import { member, subscription } from '~~/server/db/schema'
 import { FREE_LIMITS } from '~~/shared/utils/plans'
 import { getDB } from './db'
 
-/** Statuses whose subscription holds the organization's seats, as the invite form reads them. */
-const SEAT_HOLDING_STATUSES = ['active', 'trialing']
+/**
+ * Statuses whose subscription holds the organization's seats. `past_due` keeps
+ * them during Stripe's payment retries, as the members page keeps the plan.
+ */
+const SEAT_HOLDING_STATUSES = ['active', 'trialing', 'past_due']
 
 /**
  * Seat cap of an organization from its seat-holding subscriptions: the free
@@ -36,12 +40,23 @@ async function countOrganizationMembers(organizationId: string): Promise<number>
 }
 
 /**
- * better-auth `membershipLimit`: accepting an invitation or adding a member
- * is refused (ORGANIZATION_MEMBERSHIP_LIMIT_REACHED) once the members fill
- * the seats.
+ * Run before a member is added or an invitation accepted (organization hooks
+ * `beforeAddMember`, `beforeAcceptInvitation`): refuses with the plugin's own
+ * ORGANIZATION_MEMBERSHIP_LIMIT_REACHED once the members fill the seats. A
+ * hook rather than `membershipLimit`, whose function form makes better-auth
+ * list at most 100 members.
  */
-export async function organizationMembershipLimit(organizationId: string): Promise<number> {
-  return await organizationSeatCap(organizationId) ?? Number.POSITIVE_INFINITY
+export async function assertSeatForNewMember(organizationId: string): Promise<void> {
+  const [cap, members] = await Promise.all([
+    organizationSeatCap(organizationId),
+    countOrganizationMembers(organizationId)
+  ])
+  if (cap !== null && members >= cap) {
+    throw new APIError('FORBIDDEN', {
+      code: 'ORGANIZATION_MEMBERSHIP_LIMIT_REACHED',
+      message: 'Organization membership limit reached'
+    })
+  }
 }
 
 /**

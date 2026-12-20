@@ -18,8 +18,8 @@ const settledUpgrade = { context: { body: { plan: 'pro', customerType: 'organiza
 const checkoutSeatsOverride = vi.hoisted(() => vi.fn())
 const isStripeConfigured = vi.hoisted(() => vi.fn(() => false))
 const seatLimit = vi.hoisted(() => ({
-  organizationInvitationLimit: vi.fn(async (_organizationId: string) => 2),
-  organizationMembershipLimit: vi.fn(async (_organizationId: string) => 3)
+  assertSeatForNewMember: vi.fn(async (_organizationId: string) => {}),
+  organizationInvitationLimit: vi.fn(async (_organizationId: string) => 2)
 }))
 vi.mock('~~/server/utils/seatLimit', () => seatLimit)
 
@@ -161,20 +161,26 @@ describe('the organization seat limits', () => {
 
   // Without billing, seats cannot be bought: the plugin's defaults apply.
   it('keeps the plugin defaults when Stripe is not configured', () => {
-    expect(organizationOptions(options).membershipLimit).toBeUndefined()
     expect(organizationOptions(options).invitationLimit).toBeUndefined()
+    expect(organizationOptions(options).organizationHooks.beforeAddMember).toBeUndefined()
+    expect(organizationOptions(options).organizationHooks.beforeAcceptInvitation).toBeUndefined()
   })
 
-  it('reads both limits from the organization\'s seats when Stripe is configured', async () => {
+  it('checks the organization\'s seats on invitations and new members when Stripe is configured', async () => {
     isStripeConfigured.mockReturnValue(true)
     try {
       const organizationPlugin = organizationOptions(createBetterAuth())
       const organization = { id: 'org-1' }
 
-      await expect(organizationPlugin.membershipLimit({ id: 'user-1' }, organization)).resolves.toBe(3)
+      // membershipLimit stays a number: as a function, better-auth lists at most 100 members.
+      expect(organizationPlugin.membershipLimit).toBeUndefined()
       await expect(organizationPlugin.invitationLimit({ user: { id: 'user-1' }, organization, member: {} })).resolves.toBe(2)
-      expect(seatLimit.organizationMembershipLimit).toHaveBeenCalledWith('org-1')
       expect(seatLimit.organizationInvitationLimit).toHaveBeenCalledWith('org-1')
+
+      await organizationPlugin.organizationHooks.beforeAddMember({ member: {}, user: {}, organization })
+      await organizationPlugin.organizationHooks.beforeAcceptInvitation({ invitation: {}, user: {}, organization })
+      expect(seatLimit.assertSeatForNewMember).toHaveBeenCalledTimes(2)
+      expect(seatLimit.assertSeatForNewMember).toHaveBeenCalledWith('org-1')
     } finally {
       isStripeConfigured.mockReturnValue(false)
     }

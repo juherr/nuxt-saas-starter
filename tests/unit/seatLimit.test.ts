@@ -12,7 +12,7 @@ const db = vi.hoisted(() => {
 vi.mock('~~/server/utils/db', () => ({ getDB: () => db }))
 
 const schema = await import('~~/server/db/schema')
-const { organizationInvitationLimit, organizationMembershipLimit, seatCapOf } = await import('~~/server/utils/seatLimit')
+const { assertSeatForNewMember, organizationInvitationLimit, seatCapOf } = await import('~~/server/utils/seatLimit')
 
 beforeEach(() => {
   db.answers.subscriptions = []
@@ -42,19 +42,34 @@ describe('seatCapOf', () => {
   })
 })
 
-describe('organizationMembershipLimit', () => {
-  it('reads the organization\'s active and trialing subscriptions', async () => {
+describe('assertSeatForNewMember', () => {
+  it('reads the organization\'s active, trialing and past due subscriptions', async () => {
     db.answers.subscriptions = [{ seats: 3 }]
+    db.answers.members = [{ value: 2 }]
 
-    await expect(organizationMembershipLimit('org-1')).resolves.toBe(3)
+    await expect(assertSeatForNewMember('org-1')).resolves.toBeUndefined()
 
-    const { sql, params } = renderSql(db.where.mock.calls[0]?.[0])
-    expect(sql).toBe('("subscription"."reference_id" = $1 and "subscription"."status" in ($2, $3))')
-    expect(params).toEqual(['org-1', 'active', 'trialing'])
+    const subscriptionCall = db.where.mock.calls.find(call => call[1] === schema.subscription)
+    const { sql, params } = renderSql(subscriptionCall?.[0])
+    expect(sql).toBe('("subscription"."reference_id" = $1 and "subscription"."status" in ($2, $3, $4))')
+    expect(params).toEqual(['org-1', 'active', 'trialing', 'past_due'])
   })
 
-  it('stops a free organization at the free tier\'s seats', async () => {
-    await expect(organizationMembershipLimit('org-1')).resolves.toBe(FREE_LIMITS.seats ?? Number.POSITIVE_INFINITY)
+  it('refuses a member once the members fill the seats, with the plugin\'s code', async () => {
+    db.answers.subscriptions = [{ seats: 3 }]
+    db.answers.members = [{ value: 3 }]
+
+    await expect(assertSeatForNewMember('org-1')).rejects.toMatchObject({
+      statusCode: 403,
+      body: { code: 'ORGANIZATION_MEMBERSHIP_LIMIT_REACHED' }
+    })
+  })
+
+  it('lets a free organization have its owner only', async () => {
+    await expect(assertSeatForNewMember('org-1')).resolves.toBeUndefined()
+
+    db.answers.members = [{ value: 1 }]
+    await expect(assertSeatForNewMember('org-1')).rejects.toMatchObject({ statusCode: 403 })
   })
 })
 

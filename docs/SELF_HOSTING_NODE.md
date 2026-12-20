@@ -111,10 +111,8 @@ several instances behind a load balancer, set `REDIS_URL` so that they share ses
 
 The `fs-lite` driver ignores TTLs: it writes each entry to a file and never removes it when it
 expires. Sessions, their per-user lists and revocation markers (at most 7 days, Better Auth's
-default session lifetime, which `server/utils/auth.ts` does not change) and upload rate-limit
-counters (one per user and window, 1 minute by default) stay on disk after they expire, so
-`.data/kv` keeps growing. Reading them is harmless: Better Auth checks a session's own expiry,
-and an old rate-limit window is never read again.
+default session lifetime, which `server/utils/auth.ts` does not change) stay on disk after they
+expire, so `.data/kv` keeps growing. Reading them is harmless: Better Auth checks a session's own expiry.
 
 Redis honours the TTLs: set `REDIS_URL` in production. With `fs-lite`, delete from a
 daily cron job the files that have not been written for longer than the longest TTL:
@@ -128,8 +126,7 @@ find .data/kv -mindepth 1 -type d -empty -delete
 Every entry is rewritten with a TTL of at most 7 days, so a file older than that has expired;
 `-mtime +7` only matches files at least 8 days old, which leaves a day of margin. Should it
 still remove a live session, that user is only signed out: the database stays the source of
-truth. Raise the number if you set `session.expiresIn` above 7 days or an upload window longer
-than that.
+truth. Raise the number if you set `session.expiresIn` above 7 days.
 
 ### Uploads
 
@@ -193,14 +190,14 @@ How strictly the limit holds depends on the backend:
 | Backend | Guarantee |
 |---------|-----------|
 | Redis (`REDIS_URL`, or a `rediss://` `KV_URL`, in the **run** environment) | Atomic across all instances (one Lua script per upload) |
-| `fs-lite` or any other non-Redis KV | Exact on a single instance only (per-process lock); several instances can each accept up to the limit |
-| Cloudflare KV | Best effort: the store is eventually consistent, so concurrent requests can exceed the limit |
+| PostgreSQL (`upload_rate_limit` table), when no Redis is configured | Atomic across all instances (one upsert per upload) |
 
 The limiter reads `REDIS_URL` / `KV_URL` from the environment **at run time**, as the sessions do
-(section 2), through the same shared client. Set `REDIS_URL` in the run environment, not only for
-the build; without it the limiter falls back to the per-process lock. With an Upstash REST configuration
-(`KV_REST_API_*` or `UPSTASH_REDIS_REST_*`), the limiter is not atomic across instances unless
-`REDIS_URL` is also set.
+(section 2), through the same shared client. Without it, the counters go to the `upload_rate_limit`
+table of the app's database, on every preset: `hub:kv` is not used, since neither `fs-lite` nor
+Cloudflare KV can increment atomically. An Upstash REST configuration (`KV_REST_API_*` or
+`UPSTASH_REDIS_REST_*`) alone therefore also uses the table. Each upload deletes the rows that
+expired more than an hour ago, so the table stays small without a cron job.
 
 ---
 

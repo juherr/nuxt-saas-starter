@@ -1,13 +1,38 @@
 // SPDX-License-Identifier: MIT
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { TestDatabase } from './support/postgres'
+import { drizzle } from 'drizzle-orm/node-postgres'
+import pg from 'pg'
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
+import { appSchemaStatements, createTestDatabase, describeWithPostgres } from './support/postgres'
 
-describe('the upload rate limiter as the upload route builds it', () => {
+// The database the app's useDB would answer, here the test database.
+const testDb = vi.hoisted(() => ({ current: undefined as unknown }))
+vi.mock('~~/server/utils/db', () => ({ useDB: async () => testDb.current }))
+
+describeWithPostgres('the upload rate limiter as the upload route builds it', () => {
+  let database: TestDatabase
+  let pool: pg.Pool
+
+  beforeAll(async () => {
+    database = await createTestDatabase()
+    for (const statement of await appSchemaStatements()) {
+      await database.client.query(statement)
+    }
+    pool = new pg.Pool({ connectionString: database.url, max: 10 })
+    testDb.current = drizzle({ client: pool })
+  })
+
   afterEach(() => {
     vi.unstubAllEnvs()
   })
 
-  it('shares one lock across limiters when no Redis URL is set', async () => {
-    // CI sets REDIS_URL for the whole job: force the in-process path.
+  afterAll(async () => {
+    await pool?.end()
+    await database?.drop()
+  })
+
+  it('counts in Postgres, atomically, when no Redis URL is set', async () => {
+    // CI sets REDIS_URL for the whole job: force the path without Redis.
     vi.stubEnv('REDIS_URL', '')
     vi.stubEnv('KV_URL', '')
     vi.resetModules()
@@ -19,5 +44,7 @@ describe('the upload rate limiter as the upload route builds it', () => {
     )
 
     expect(results.filter(r => r.allowed)).toHaveLength(5)
+    const { rows } = await database.client.query('SELECT key, count FROM upload_rate_limit')
+    expect(rows).toEqual([{ key: expect.stringMatching(/^upload_rate_limit:user-default-store:/), count: 5 }])
   })
 })

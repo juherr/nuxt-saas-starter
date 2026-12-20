@@ -1,0 +1,190 @@
+{
+  "en": {
+    "inviteForm": {
+      "label": "Invite a team member",
+      "send": "Send Invite",
+      "hint": "Press Enter to send or click the button",
+      "upsellTitle": "Invite team members",
+      "upsellDescription": "Upgrade to Pro to collaborate with your team",
+      "upgrade": "Upgrade",
+      "roles": {
+        "owner": "Owner",
+        "admin": "Admin",
+        "member": "Member"
+      },
+      "addSeat": {
+        "title": "Add a Seat",
+        "descriptionTrial": "You are currently in a trial. Adding a member will end your trial and start your subscription.",
+        "description": "You have used all your available seats. Add another seat to invite more members.",
+        "billingCycle": "Select billing cycle for your new plan",
+        "monthly": "Monthly",
+        "yearly": "Yearly",
+        "retry": "Retry",
+        "cancel": "Cancel",
+        "endTrialPay": "End Trial & Pay",
+        "addSeatPay": "Add Seat & Pay",
+        "updatePayment": "Update Payment Method"
+      },
+      "contactOwner": {
+        "title": "Additional Seats Required",
+        "allSeatsUsed": "All available seats are in use.",
+        "description": "Please contact the team owner to add more seats or upgrade the plan.",
+        "gotIt": "Got it"
+      },
+      "toast": {
+        "invitationSent": "Invitation sent",
+        "inviteError": "Error inviting member",
+        "previewError": "Error loading preview",
+        "previewFailed": "Failed to load preview.",
+        "seatAdded": "Seat added successfully",
+        "seatAddedDescription": "You now have {count} seats.",
+        "addSeatError": "Failed to add seat",
+        "cardDeclined": "Your card was declined. Please update your payment method.",
+        "unknownError": "Unknown error",
+        "portalError": "Failed to open billing portal",
+        "checkoutError": "Failed to start checkout"
+      }
+    }
+  },
+  "zh-CN": {
+    "inviteForm": {
+      "label": "邀请团队成员",
+      "send": "发送邀请",
+      "hint": "按 Enter 键或点击按钮发送",
+      "upsellTitle": "邀请团队成员",
+      "upsellDescription": "升级到 Pro 以与团队协作",
+      "upgrade": "升级",
+      "roles": {
+        "owner": "所有者",
+        "admin": "管理员",
+        "member": "成员"
+      },
+      "addSeat": {
+        "title": "增加席位",
+        "descriptionTrial": "您当前处于试用期。添加成员将结束试用并开始订阅。",
+        "description": "您已用完所有可用席位。增加一个席位以邀请更多成员。",
+        "billingCycle": "为新套餐选择计费周期",
+        "monthly": "按月",
+        "yearly": "按年",
+        "retry": "重试",
+        "cancel": "取消",
+        "endTrialPay": "结束试用并付款",
+        "addSeatPay": "增加席位并付款",
+        "updatePayment": "更新付款方式"
+      },
+      "contactOwner": {
+        "title": "需要更多席位",
+        "allSeatsUsed": "所有可用席位均已使用。",
+        "description": "请联系团队所有者增加席位或升级套餐。",
+        "gotIt": "知道了"
+      },
+      "toast": {
+        "invitationSent": "邀请已发送",
+        "inviteError": "邀请成员时出错",
+        "previewError": "加载预览时出错",
+        "previewFailed": "无法加载预览。",
+        "seatAdded": "席位已成功增加",
+        "seatAddedDescription": "您现在有 {count} 个席位。",
+        "addSeatError": "增加席位失败",
+        "cardDeclined": "您的银行卡被拒绝。请更新付款方式。",
+        "unknownError": "未知错误",
+        "portalError": "无法打开账单门户",
+        "checkoutError": "无法开始结账"
+      }
+    }
+  },
+  "ja": {
+    "inviteForm": {
+      "label": "チームメンバーを招待",
+      "send": "招待を送信",
+      "hint": "Enter キーを押すかボタンをクリックして送信",
+      "upsellTitle": "チームメンバーを招待",
+      "upsellDescription": "Pro にアップグレードしてチームで共同作業しましょう",
+      "upgrade": "アップグレード",
+      "roles": {
+        "owner": "オーナー",
+        "admin": "管理者",
+        "member": "メンバー"
+      },
+      "addSeat": {
+        "title": "シートを追加",
+        "descriptionTrial": "現在トライアル中です。メンバーを追加するとトライアルが終了し、サブスクリプションが開始されます。",
+        "description": "利用可能なシートをすべて使用しています。さらにメンバーを招待するにはシートを追加してください。",
+        "billingCycle": "新しいプランの請求サイクルを選択",
+        "monthly": "月払い",
+        "yearly": "年払い",
+        "retry": "再試行",
+        "cancel": "キャンセル",
+        "endTrialPay": "トライアルを終了して支払う",
+        "addSeatPay": "シートを追加して支払う",
+        "updatePayment": "支払い方法を更新"
+      },
+      "contactOwner": {
+        "title": "追加のシートが必要です",
+        "allSeatsUsed": "利用可能なシートはすべて使用中です。",
+        "description": "シートの追加やプランのアップグレードはチームのオーナーにお問い合わせください。",
+        "gotIt": "了解"
+      },
+      "toast": {
+        "invitationSent": "招待を送信しました",
+        "inviteError": "メンバーの招待中にエラーが発生しました",
+        "previewError": "プレビューの読み込み中にエラーが発生しました",
+        "previewFailed": "プレビューを読み込めませんでした。",
+        "seatAdded": "シートを追加しました",
+        "seatAddedDescription": "現在のシート数は {count} です。",
+        "addSeatError": "シートを追加できませんでした",
+        "cardDeclined": "カードが拒否されました。支払い方法を更新してください。",
+        "unknownError": "不明なエラー",
+        "portalError": "請求ポータルを開けませんでした",
+        "checkoutError": "チェックアウトを開始できませんでした"
+      }
+    }
+  },
+  "fr": {
+    "inviteForm": {
+      "label": "Inviter un membre de l’équipe",
+      "send": "Envoyer l’invitation",
+      "hint": "Appuyez sur Entrée ou cliquez sur le bouton pour envoyer",
+      "upsellTitle": "Inviter des membres",
+      "upsellDescription": "Passez à Pro pour collaborer avec votre équipe",
+      "upgrade": "Passer à Pro",
+      "roles": {
+        "owner": "Propriétaire",
+        "admin": "Administrateur",
+        "member": "Membre"
+      },
+      "addSeat": {
+        "title": "Ajouter un siège",
+        "descriptionTrial": "Vous êtes en période d’essai. Ajouter un membre met fin à l’essai et démarre votre abonnement.",
+        "description": "Vous utilisez tous vos sièges. Ajoutez un siège pour inviter d’autres membres.",
+        "billingCycle": "Choisissez la périodicité de facturation de votre nouvelle offre",
+        "monthly": "Mensuel",
+        "yearly": "Annuel",
+        "retry": "Réessayer",
+        "cancel": "Annuler",
+        "endTrialPay": "Terminer l’essai et payer",
+        "addSeatPay": "Ajouter un siège et payer",
+        "updatePayment": "Mettre à jour le moyen de paiement"
+      },
+      "contactOwner": {
+        "title": "Sièges supplémentaires requis",
+        "allSeatsUsed": "Tous les sièges disponibles sont utilisés.",
+        "description": "Contactez le propriétaire de l’équipe pour ajouter des sièges ou changer d’offre.",
+        "gotIt": "Compris"
+      },
+      "toast": {
+        "invitationSent": "Invitation envoyée",
+        "inviteError": "Erreur lors de l’invitation du membre",
+        "previewError": "Erreur lors du chargement de l’aperçu",
+        "previewFailed": "Impossible de charger l’aperçu.",
+        "seatAdded": "Siège ajouté",
+        "seatAddedDescription": "Vous avez maintenant {count} sièges.",
+        "addSeatError": "Impossible d’ajouter un siège",
+        "cardDeclined": "Votre carte a été refusée. Mettez à jour votre moyen de paiement.",
+        "unknownError": "Erreur inconnue",
+        "portalError": "Impossible d’ouvrir le portail de facturation",
+        "checkoutError": "Impossible de démarrer le paiement"
+      }
+    }
+  }
+}

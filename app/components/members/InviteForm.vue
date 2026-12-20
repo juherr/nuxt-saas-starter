@@ -1,4 +1,6 @@
 <!-- SPDX-License-Identifier: MIT -->
+<i18n src="./InviteForm.i18n.json"></i18n>
+
 <script setup lang="ts">
 import type { PlanInterval } from '~~/shared/utils/plans'
 /**
@@ -22,6 +24,7 @@ const emit = defineEmits<{
 const { organization, useActiveOrganization, fetchSession, refreshActiveOrg, activeStripeSubscription, user } = useAuth()
 const activeOrg = useActiveOrganization()
 const toast = useToast()
+const { t } = useI18n()
 const { hasUsedTrial } = usePaymentStatus()
 
 const inviteEmail = ref('')
@@ -45,11 +48,10 @@ const isOwner = computed(() => {
   return hasOrgRole(member?.role, ['owner'])
 })
 
-const roles = [
-  { label: 'Member', value: 'member' },
-  { label: 'Admin', value: 'admin' },
-  { label: 'Owner', value: 'owner' }
-]
+const roles = computed(() => (['member', 'admin', 'owner'] as const).map(value => ({
+  label: t(`inviteForm.roles.${value}`),
+  value
+})))
 
 // Find the config for the user's actual current plan to support legacy pricing
 const currentSubPlanConfig = computed(() => {
@@ -129,7 +131,7 @@ async function inviteMember() {
     if (error)
       throw error
 
-    toast.add({ title: 'Invitation sent', color: 'success' })
+    toast.add({ title: t('inviteForm.toast.invitationSent'), color: 'success' })
     inviteEmail.value = ''
     await fetchSession()
     await refreshActiveOrg()
@@ -137,7 +139,7 @@ async function inviteMember() {
   } catch (e: any) {
     console.error('InviteMember Error:', e)
     toast.add({
-      title: 'Error inviting member',
+      title: t('inviteForm.toast.inviteError'),
       description: e.message,
       color: 'error'
     })
@@ -176,9 +178,9 @@ async function fetchSeatPreview() {
     })
     addSeatPreview.value = preview
   } catch (e: any) {
-    errorMessage.value = e.data?.message || e.message || 'Failed to load preview.'
+    errorMessage.value = e.data?.message || e.message || t('inviteForm.toast.previewFailed')
     toast.add({
-      title: 'Error loading preview',
+      title: t('inviteForm.toast.previewError'),
       description: errorMessage.value,
       color: 'error'
     })
@@ -213,8 +215,8 @@ async function confirmAddSeat() {
     })
 
     toast.add({
-      title: 'Seat added successfully',
-      description: `You now have ${newSeats} seats.`,
+      title: t('inviteForm.toast.seatAdded'),
+      description: t('inviteForm.toast.seatAddedDescription', { count: newSeats }),
       color: 'success'
     })
 
@@ -224,13 +226,13 @@ async function confirmAddSeat() {
     emit('refresh')
   } catch (e: any) {
     console.error(e)
-    const message = e.data?.message || e.message || 'Unknown error'
+    const message = e.data?.message || e.message || t('inviteForm.toast.unknownError')
     // The server answers 402 for a declined card or failed payment
     const isPaymentError = e.statusCode === 402
     paymentError.value = isPaymentError
     toast.add({
-      title: 'Failed to add seat',
-      description: isPaymentError ? 'Your card was declined. Please update your payment method.' : message,
+      title: t('inviteForm.toast.addSeatError'),
+      description: isPaymentError ? t('inviteForm.toast.cardDeclined') : message,
       color: 'error'
     })
   } finally {
@@ -256,7 +258,7 @@ async function openBillingPortal() {
     }
   } catch (e: any) {
     toast.add({
-      title: 'Failed to open billing portal',
+      title: t('inviteForm.toast.portalError'),
       description: e.data?.message || e.message,
       color: 'error'
     })
@@ -296,7 +298,7 @@ async function handleUpgrade() {
   } catch (e: any) {
     console.error(e)
     toast.add({
-      title: 'Failed to start checkout',
+      title: t('inviteForm.toast.checkoutError'),
       description: e.data?.message || e.message,
       color: 'error'
     })
@@ -316,7 +318,7 @@ async function handleUpgrade() {
       v-if="isPro"
       class="space-y-3"
     >
-      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Invite a team member</label>
+      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('inviteForm.label') }}</label>
 
       <!-- Desktop: Single row layout -->
       <div class="hidden sm:flex items-center gap-2 p-1.5 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700 focus-within:ring-2 focus-within:ring-primary-500/20 focus-within:border-primary-500 transition-all">
@@ -380,7 +382,7 @@ async function handleUpgrade() {
           class="mr-1 cursor-pointer"
           @click="inviteMember"
         >
-          Send Invite
+          {{ t('inviteForm.send') }}
         </UButton>
       </div>
 
@@ -441,13 +443,13 @@ async function handleUpgrade() {
             class="flex-1 cursor-pointer"
             @click="inviteMember"
           >
-            Send Invite
+            {{ t('inviteForm.send') }}
           </UButton>
         </div>
       </div>
 
       <p class="text-xs text-gray-500 dark:text-gray-400">
-        Press Enter to send or click the button
+        {{ t('inviteForm.hint') }}
       </p>
     </div>
 
@@ -466,15 +468,15 @@ async function handleUpgrade() {
           </div>
           <div>
             <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
-              Invite team members
+              {{ t('inviteForm.upsellTitle') }}
             </p>
             <p class="text-xs text-gray-500 dark:text-gray-400">
-              Upgrade to Pro to collaborate with your team
+              {{ t('inviteForm.upsellDescription') }}
             </p>
           </div>
         </div>
         <UButton
-          label="Upgrade"
+          :label="t('inviteForm.upgrade')"
           color="primary"
           icon="i-lucide-sparkles"
           class="cursor-pointer flex-shrink-0"
@@ -494,31 +496,31 @@ async function handleUpgrade() {
     <!-- Add Seat Modal -->
     <UModal
       v-model:open="showAddSeatModal"
-      title="Add a Seat"
+      :title="t('inviteForm.addSeat.title')"
       :description="activeStripeSubscription?.status === 'trialing'
-        ? 'You are currently in a trial. Adding a member will end your trial and start your subscription.'
-        : 'You have used all your available seats. Add another seat to invite more members.'"
+        ? t('inviteForm.addSeat.descriptionTrial')
+        : t('inviteForm.addSeat.description')"
     >
       <template #body>
         <div
           v-if="activeStripeSubscription?.status === 'trialing'"
           class="mb-4"
         >
-          <label class="block text-sm font-medium mb-3">Select billing cycle for your new plan</label>
+          <label class="block text-sm font-medium mb-3">{{ t('inviteForm.addSeat.billingCycle') }}</label>
           <div class="flex items-center bg-gray-100 dark:bg-gray-800 rounded-lg p-1 mb-4">
             <button
               class="flex-1 px-3 py-1 text-sm font-medium rounded-md transition-all"
               :class="seatInterval === 'month' ? 'bg-white dark:bg-gray-700 shadow-sm' : 'text-muted-foreground'"
               @click="seatInterval = 'month'"
             >
-              Monthly
+              {{ t('inviteForm.addSeat.monthly') }}
             </button>
             <button
               class="flex-1 px-3 py-1 text-sm font-medium rounded-md transition-all"
               :class="seatInterval === 'year' ? 'bg-white dark:bg-gray-700 shadow-sm' : 'text-muted-foreground'"
               @click="seatInterval = 'year'"
             >
-              Yearly
+              {{ t('inviteForm.addSeat.yearly') }}
             </button>
           </div>
         </div>
@@ -545,7 +547,7 @@ async function handleUpgrade() {
             {{ errorMessage }}
           </p>
           <UButton
-            label="Retry"
+            :label="t('inviteForm.addSeat.retry')"
             size="sm"
             variant="outline"
             @click="fetchSeatPreview"
@@ -569,19 +571,19 @@ async function handleUpgrade() {
             <UButton
               color="neutral"
               variant="outline"
-              label="Cancel"
+              :label="t('inviteForm.addSeat.cancel')"
               @click="showAddSeatModal = false"
             />
             <UButton
               :loading="loading"
-              :label="activeStripeSubscription?.status === 'trialing' ? 'End Trial & Pay' : 'Add Seat & Pay'"
+              :label="activeStripeSubscription?.status === 'trialing' ? t('inviteForm.addSeat.endTrialPay') : t('inviteForm.addSeat.addSeatPay')"
               color="primary"
               @click="confirmAddSeat"
             />
           </div>
           <UButton
             v-if="paymentError"
-            label="Update Payment Method"
+            :label="t('inviteForm.addSeat.updatePayment')"
             color="warning"
             variant="soft"
             icon="i-lucide-credit-card"
@@ -595,7 +597,7 @@ async function handleUpgrade() {
     <!-- Contact Owner Modal (for admins who can't manage billing) -->
     <UModal
       v-model:open="showContactOwnerModal"
-      title="Additional Seats Required"
+      :title="t('inviteForm.contactOwner.title')"
     >
       <template #body>
         <div class="text-center py-4">
@@ -606,16 +608,16 @@ async function handleUpgrade() {
             />
           </div>
           <p class="text-gray-600 dark:text-gray-300 mb-2">
-            All available seats are in use.
+            {{ t('inviteForm.contactOwner.allSeatsUsed') }}
           </p>
           <p class="text-sm text-gray-500">
-            Please contact the team owner to add more seats or upgrade the plan.
+            {{ t('inviteForm.contactOwner.description') }}
           </p>
         </div>
       </template>
       <template #footer>
         <UButton
-          label="Got it"
+          :label="t('inviteForm.contactOwner.gotIt')"
           color="primary"
           block
           @click="showContactOwnerModal = false"

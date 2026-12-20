@@ -3,6 +3,7 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
+import messages from '~/components/members/InviteForm.i18n.json'
 import InviteForm from '~/components/members/InviteForm.vue'
 
 // Without a Stripe subscription an organization is capped at
@@ -61,5 +62,21 @@ describe('invite form on a free organization', () => {
 
     expect(document.body.textContent).toContain('API access')
     expect(document.body.textContent).not.toContain('plans.features.')
+    expect(wrapper.text()).toContain('Upgrade to Pro to collaborate with your team')
+    expect(wrapper.text()).not.toContain('inviteForm.')
+  })
+})
+
+// Every key path of an i18n object, so a locale missing a string fails here
+// instead of falling back to English at run time.
+function keyPaths(node: unknown, prefix = ''): string[] {
+  if (typeof node !== 'object' || node === null)
+    return [prefix]
+  return Object.entries(node).flatMap(([key, value]) => keyPaths(value, prefix ? `${prefix}.${key}` : key))
+}
+
+describe('invite form translations', () => {
+  it.each(Object.keys(messages))('%s has every English key', (locale) => {
+    expect(keyPaths(messages[locale as keyof typeof messages]).sort()).toEqual(keyPaths(messages.en).sort())
   })
 })

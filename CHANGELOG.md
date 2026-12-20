@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The members page is translated in English, French, Japanese and Simplified Chinese, organization
+- The members page and its invite form (seat and upgrade dialogs, toasts) are translated in English,
+  French, Japanese and Simplified Chinese, organization
   role labels included, and its icon-only buttons have accessible names
   ([#136](https://github.com/juherr/nuxt-saas-starter/issues/136))
 - **Breaking** for apps reading plan limits: the plan catalogue is neutral. `FeatureLimits` keeps

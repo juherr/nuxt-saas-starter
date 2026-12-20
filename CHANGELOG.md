@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The onboarding page renders inside the default layout, with the navbar, footer, language and
+  colour mode toggles of the other pages, instead of a bare page
+  ([#69](https://github.com/juherr/nuxt-saas-starter/issues/69))
+
 ## [0.3.0] - 2026-12-20
 
 One change needs action before upgrading, marked **Breaking** below: upgrade every deployment

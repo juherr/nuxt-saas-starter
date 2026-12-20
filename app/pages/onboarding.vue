@@ -3,7 +3,7 @@
 import { useDebounceFn } from '@vueuse/core'
 
 definePageMeta({
-  layout: false
+  layout: 'default'
 })
 
 const { user, organization, fetchSession } = useAuth()
@@ -136,7 +136,7 @@ async function acceptInvite(inviteId: string, orgId?: string) {
 </script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 p-4">
+  <UContainer class="flex items-center justify-center sm:p-4 sm:min-w-160">
     <UCard class="max-w-md w-full">
       <div class="text-center mb-8">
         <div class="mx-auto bg-primary/10 w-12 h-12 rounded-full flex items-center justify-center mb-4">
@@ -236,5 +236,5 @@ async function acceptInvite(inviteId: string, orgId?: string) {
         </div>
       </div>
     </UCard>
-  </div>
+  </UContainer>
 </template>

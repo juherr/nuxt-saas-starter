@@ -131,6 +131,22 @@ describe('invite form seat dialog on a paid organization', () => {
     authState.subscription = null
   })
 
+  it('sends an invitation while a seat is free, and reports a refused one', async () => {
+    authState.subscription = { status: 'active', plan: 'pro-monthly', seats: 3 }
+    inviteMember.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { message: 'already invited' } })
+    const wrapper = await mountSuspended(InviteForm, { props: { canManage: true, isPro: true } })
+
+    await wrapper.find('input[type="email"]').setValue('colleague@example.com')
+    await button(wrapper, 'Send Invite').trigger('click')
+    await flushPromises()
+    expect(lastToast()).toMatchObject({ title: 'Invitation sent' })
+
+    await wrapper.find('input[type="email"]').setValue('colleague@example.com')
+    await button(wrapper, 'Send Invite').trigger('click')
+    await flushPromises()
+    expect(lastToast()).toMatchObject({ title: 'Error inviting member', description: 'already invited' })
+  })
+
   it('reports a preview that fails to load', async () => {
     answer('/api/stripe/preview-seat-change', () => {
       throw createError({ statusCode: 500 })

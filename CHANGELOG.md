@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   credits stay in the README and the copyright lines
   ([#116](https://github.com/juherr/nuxt-saas-starter/issues/116))
 
+### Removed
+
+- `StorageProvider.getUrl`, which nothing called and which fell back to bucket host names that
+  are not public by default: a stored file's URL is the one `upload` returns, from the configured
+  public URL ([#148](https://github.com/juherr/nuxt-saas-starter/issues/148))
+
 ### Fixed
 
 - The `favicon-96x96.png` icon declared in `nuxt.config.ts` exists

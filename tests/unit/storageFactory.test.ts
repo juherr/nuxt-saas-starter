@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import type { FileManagerConfig } from '~~/server/services/file/types'
-import { describe, expect, it } from 'vitest'
+import { Buffer } from 'node:buffer'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createStorageProvider } from '~~/server/services/file/storage/factory'
 
 const s3Storage = (s3: NonNullable<FileManagerConfig['storage']['s3']>): FileManagerConfig['storage'] => ({
@@ -59,15 +60,33 @@ describe('the variable a storage needs before its files get a browser URL', () =
     expect(provider.missingPublicUrlVariable).toBe(variable)
   })
 
-  it('builds file URLs from the trimmed public URL', async () => {
-    const provider = await createStorageProvider(r2('  https://files.example.test  '))
+  describe('the URL of an upload', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
 
-    expect(provider.getUrl('avatar.png')).toBe('https://files.example.test/avatar.png')
-  })
+    const upload = async (config: FileManagerConfig['storage']) => {
+      vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 200 })))
+      const provider = await createStorageProvider(config)
+      return provider.upload(Buffer.from('png'), 'avatar.png', 'image/png')
+    }
 
-  it('does not build file URLs from a public URL it refuses', async () => {
-    const provider = await createStorageProvider(s3Storage({ ...completeS3, publicUrl: '   ' }))
+    it('is built from the trimmed public URL', async () => {
+      await expect(upload(r2('  https://files.example.test  ')))
+        .resolves
+        .toEqual({ path: 'avatar.png', url: 'https://files.example.test/avatar.png' })
+    })
 
-    expect(provider.getUrl('avatar.png')).toBe('https://uploads.s3.amazonaws.com/avatar.png')
+    it('is not built from a public URL it refuses, nor from the bucket host name', async () => {
+      await expect(upload(s3Storage({ ...completeS3, publicUrl: '   ' })))
+        .resolves
+        .toEqual({ path: 'avatar.png', url: undefined })
+    })
+
+    it('has no getUrl to build one outside an upload', async () => {
+      const provider = await createStorageProvider(r2('https://files.example.test'))
+
+      expect('getUrl' in provider).toBe(false)
+    })
   })
 })

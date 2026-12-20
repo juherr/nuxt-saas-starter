@@ -10,7 +10,6 @@ export interface StorageProvider {
   readonly missingPublicUrlVariable: string | undefined
   upload: (file: Buffer, fileName: string, mimeType: string) => Promise<{ path: string, url?: string }>
   delete: (path: string) => Promise<void>
-  getUrl: (path: string) => string
   exists: (path: string) => Promise<boolean>
 }
 

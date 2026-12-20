@@ -41,7 +41,6 @@ function storage(missingPublicUrlVariable?: string) {
     missingPublicUrlVariable,
     upload: async (file, name, type) => upload(file, name, type),
     delete: vi.fn(),
-    getUrl: name => `/uploads/${name}`,
     exists: vi.fn()
   }
   return { provider, upload }

@@ -68,7 +68,7 @@ export class S3CompatibleStorageProvider implements StorageProvider {
     // A blank or malformed URL counts as none: it would yield broken file URLs.
     this.publicUrl = browserUrl(config.publicUrl)
     this.config = config
-    // The bucket hostname getUrl() falls back to is not public by default.
+    // The bucket hostname is not public by default: uploads need a public URL.
     this.missingPublicUrlVariable = this.publicUrl
       ? undefined
       : PUBLIC_URL_VARIABLES[config.provider]
@@ -154,18 +154,6 @@ export class S3CompatibleStorageProvider implements StorageProvider {
     if (!response.ok && response.status !== 404) {
       throw new Error(`Delete failed: ${response.status} ${response.statusText}`)
     }
-  }
-
-  getUrl(path: string): string {
-    if (this.publicUrl) {
-      return `${this.publicUrl}/${path}`
-    }
-
-    if (this.provider === 'r2') {
-      return `https://${this.bucketName}.r2.dev/${path}`
-    }
-
-    return `https://${this.bucketName}.s3.amazonaws.com/${path}`
   }
 
   /** @throws {Error} when `path` is not a safe object key. */

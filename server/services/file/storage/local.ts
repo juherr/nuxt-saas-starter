@@ -104,10 +104,6 @@ export class LocalStorageProvider implements StorageProvider {
     }
   }
 
-  getUrl(path: string): string {
-    return `${this.publicPath}/${path}`
-  }
-
   /** @throws {Error} when `path` is outside the upload directory. */
   async exists(path: string): Promise<boolean> {
     const filePath = await resolveRealInside(this.uploadDir, path)

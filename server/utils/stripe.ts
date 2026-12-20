@@ -204,6 +204,26 @@ interface UpgradeSession {
 }
 
 /**
+ * Whether the user may act on the billing of the organization: any member
+ * reads it (GET), only an owner changes it. It has no side effect, so the
+ * upgrade before hook (server/utils/auth.ts) can refuse with the same answer
+ * as a foreign subscription before the plugin's `authorizeReference`, which
+ * also creates the organization's Stripe customer, runs.
+ */
+export const canAccessOrganizationBilling = async (userId: string, organizationId: string, method?: string) => {
+  const db = await useDB()
+  const member = await db.query.member.findFirst({
+    where: and(
+      eq(memberTable.organizationId, organizationId),
+      eq(memberTable.userId, userId)
+    )
+  })
+  if (!member)
+    return false
+  return method === 'GET' || isOwner(member.role)
+}
+
+/**
  * The reference an upgrade acts for, resolved as @better-auth/stripe's
  * referenceMiddleware does: `referenceId` from the body, then the query,
  * then the session's active organization (dist/index.mjs,
@@ -313,30 +333,12 @@ export const setupStripe = () => stripe({
       return null
     },
     authorizeReference: async ({ user, referenceId }, ctx) => {
-      const db = await useDB()
-      const member = await db.query.member.findFirst({
-        where: and(
-          eq(memberTable.organizationId, referenceId),
-          eq(memberTable.userId, user.id)
-        )
-      })
-
-      // Allow all members to view subscription data (for badges, etc.)
-      if (member) {
-        // For read-only operations (GET requests), allow all members
-        if (ctx?.method === 'GET') {
-          return true
-        }
-
-        // For write operations (POST, PUT, DELETE), only allow owners
-        if (isOwner(member.role)) {
-          // Ensure Stripe Customer exists for the Organization before allowing action
-          await ensureStripeCustomer(referenceId)
-          return true
-        }
-      }
-
-      return false
+      if (!await canAccessOrganizationBilling(user.id, referenceId, ctx?.method))
+        return false
+      // Ensure Stripe Customer exists for the Organization before a write
+      if (ctx?.method !== 'GET')
+        await ensureStripeCustomer(referenceId)
+      return true
     },
     getCheckoutSessionParams: async ({ session }, ctx) => {
       const body = ctx?.body as any

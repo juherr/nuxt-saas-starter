@@ -7,19 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
+One change needs action before upgrading, marked **Breaking** below: an app that reads plan limits
+must drop `leads`, `sms` and `stormMaps` and read the seat cap with `getSeatLimit`
+([#68](https://github.com/juherr/nuxt-saas-starter/issues/68)). With Stripe configured, the server
+now enforces the seat cap: check that no organization relies on more members than its seats.
+
 ### Added
 
 - Optional Sentry error tracking for the browser, the Node server and Cloudflare Workers, on when
   `NUXT_PUBLIC_SENTRY_DSN` is set at build time: errors only, no user, cookie, header, body or query
   string, and source maps uploaded then deleted when `SENTRY_AUTH_TOKEN` is set (`docs/SENTRY.md`)
-  ([#165](https://github.com/juherr/nuxt-saas-starter/issues/165))
+  ([#165](https://github.com/juherr/nuxt-saas-starter/issues/165),
+  [#217](https://github.com/juherr/nuxt-saas-starter/pull/217))
 
 ### Changed
 
 - The members page and its invite form (seat and upgrade dialogs, toasts) are translated in English,
   French, Japanese and Simplified Chinese, organization
   role labels included, and its icon-only buttons have accessible names
-  ([#136](https://github.com/juherr/nuxt-saas-starter/issues/136))
+  ([#136](https://github.com/juherr/nuxt-saas-starter/issues/136),
+  [#216](https://github.com/juherr/nuxt-saas-starter/pull/216))
 - **Breaking** for apps reading plan limits: the plan catalogue is neutral. `FeatureLimits` keeps
   `seats` (1 on the free tier, no cap on paid tiers), `removeBranding` and `apiAccess`, and drops the
   fork-only `leads`, `sms` and `stormMaps`. Plan feature lines are ids (`PlanFeature`) whose labels
@@ -28,23 +37,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `canAccess` and `canAccessFeature` take only the on/off limits; read the seat cap, `null` when
   uncapped, with the new `getSeatLimit`.
   `docs/PLANS_ARCHITECTURE.md` matches the code
-  ([#68](https://github.com/juherr/nuxt-saas-starter/issues/68))
+  ([#68](https://github.com/juherr/nuxt-saas-starter/issues/68),
+  [#214](https://github.com/juherr/nuxt-saas-starter/pull/214))
 - The home page screenshots are WebP, about 230 KB instead of 870 KB, and the unused screenshots
-  are gone ([#117](https://github.com/juherr/nuxt-saas-starter/issues/117))
+  are gone ([#117](https://github.com/juherr/nuxt-saas-starter/issues/117),
+  [#213](https://github.com/juherr/nuxt-saas-starter/pull/213))
 - The starter presents itself as **Nuxt SaaS Starter**, with a new layered logo, favicons and web
   app icons, instead of the upstream HouseOfBetterAuth identity. `.env.example` uses `example.com`
   addresses and `nuxt_saas_starter` databases; existing `.env` files are not affected. The upstream
   credits stay in the README and the copyright lines
-  ([#116](https://github.com/juherr/nuxt-saas-starter/issues/116))
+  ([#116](https://github.com/juherr/nuxt-saas-starter/issues/116),
+  [#210](https://github.com/juherr/nuxt-saas-starter/pull/210))
 
 ### Removed
 
 - The unused, deprecated `PLAN_LIMITS`, `getLimitsByStatus`, `canAccessFeatureByStatus` and
   `hasProSubscription` of `shared/utils/permissions.ts`: plan limits live in `shared/utils/plans.ts`
-  ([#68](https://github.com/juherr/nuxt-saas-starter/issues/68))
+  ([#68](https://github.com/juherr/nuxt-saas-starter/issues/68),
+  [#214](https://github.com/juherr/nuxt-saas-starter/pull/214))
 - `StorageProvider.getUrl`, which nothing called and which fell back to bucket host names that
   are not public by default: a stored file's URL is the one `upload` returns, from the configured
-  public URL ([#148](https://github.com/juherr/nuxt-saas-starter/issues/148))
+  public URL ([#148](https://github.com/juherr/nuxt-saas-starter/issues/148),
+  [#211](https://github.com/juherr/nuxt-saas-starter/pull/211))
 
 ### Fixed
 
@@ -53,18 +67,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   once members plus pending invitations fill the seats, and accepting one or adding a member
   (`ORGANIZATION_MEMBERSHIP_LIMIT_REACHED`) once members do: one seat on the free tier, the
   purchased seats on a paid one (`docs/PLANS_ARCHITECTURE.md` › Seat cap)
-  ([#215](https://github.com/juherr/nuxt-saas-starter/issues/215))
+  ([#215](https://github.com/juherr/nuxt-saas-starter/issues/215),
+  [#218](https://github.com/juherr/nuxt-saas-starter/pull/218))
 - A seat downgrade below the organization's members plus pending invitations is refused (400) by
   `POST /api/stripe/update-seats` and `preview-seat-change`; the billing page only compared it with
   the members
-  ([#219](https://github.com/juherr/nuxt-saas-starter/issues/219))
+  ([#219](https://github.com/juherr/nuxt-saas-starter/issues/219),
+  [#220](https://github.com/juherr/nuxt-saas-starter/pull/220))
 - The home page Open Graph and Twitter image, `/screenshots/home.webp`, exists
-  ([#117](https://github.com/juherr/nuxt-saas-starter/issues/117))
+  ([#117](https://github.com/juherr/nuxt-saas-starter/issues/117),
+  [#213](https://github.com/juherr/nuxt-saas-starter/pull/213))
 - The `favicon-96x96.png` icon declared in `nuxt.config.ts` exists
-  ([#116](https://github.com/juherr/nuxt-saas-starter/issues/116))
+  ([#116](https://github.com/juherr/nuxt-saas-starter/issues/116),
+  [#210](https://github.com/juherr/nuxt-saas-starter/pull/210))
 - The onboarding page renders inside the default layout, with the navbar, footer, language and
   colour mode toggles of the other pages, instead of a bare page
-  ([#69](https://github.com/juherr/nuxt-saas-starter/issues/69))
+  ([#69](https://github.com/juherr/nuxt-saas-starter/issues/69),
+  [#209](https://github.com/juherr/nuxt-saas-starter/pull/209))
 
 ## [0.3.0] - 2026-12-20
 
@@ -478,7 +497,8 @@ as of 2025-12-14, itself built on NuxSaaS. Changes made before the fork are not 
   ([#76](https://github.com/juherr/nuxt-saas-starter/pull/76),
   [#78](https://github.com/juherr/nuxt-saas-starter/pull/78))
 
-[unreleased]: https://github.com/juherr/nuxt-saas-starter/compare/v0.3.0...HEAD
+[unreleased]: https://github.com/juherr/nuxt-saas-starter/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/juherr/nuxt-saas-starter/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/juherr/nuxt-saas-starter/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/juherr/nuxt-saas-starter/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/juherr/nuxt-saas-starter/compare/v0.1.0...v0.2.0

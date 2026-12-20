@@ -74,7 +74,7 @@ To add a feature line: add its id to `PlanFeature` and `PLAN_FEATURES`, add
 
 | Limit | Free | Pro | Pro+ | Enforced by the starter |
 |-------|------|-----|------|-------------------------|
-| `seats` | 1 | no cap (billed per seat) | no cap (billed per seat) | In the UI only: the invite form stops a free organization at its owner; the server does not check it |
+| `seats` | 1 | no cap (billed per seat) | no cap (billed per seat) | Yes, when Stripe is configured: `server/utils/seatLimit.ts` (below) |
 | `removeBranding` | ✗ | ✓ | ✓ | No: a flag for your app |
 | `apiAccess` | ✗ | ✗ | ✓ | No: a flag for your app |
 
@@ -118,6 +118,21 @@ const hasApiForPlan = canAccessFeature(subscription.plan, 'apiAccess')
 // Seats are a quantity, not a flag: null = no cap
 const seatCap = getSeatLimit(subscription.plan)
 ```
+
+### Seat cap
+
+With Stripe configured, `server/utils/seatLimit.ts` gives the better-auth organization plugin its
+`invitationLimit` and `membershipLimit`, so a direct API call meets the same cap as the invite form:
+
+- The cap is `FREE_LIMITS.seats` for an organization without an `active` or `trialing`
+  subscription, else the subscription's purchased `seats` (at least 1). `null` means no cap.
+- `POST /api/auth/organization/invite-member` is refused with `INVITATION_LIMIT_REACHED` (403) once
+  members plus pending invitations fill the seats; resending a pending invitation is not counted.
+- Accepting an invitation or adding a member is refused with `ORGANIZATION_MEMBERSHIP_LIMIT_REACHED`
+  (403) once the members fill the seats.
+
+Without Stripe no seat can be bought, so the plugin's defaults (100 members, 100 pending
+invitations) apply.
 
 ### Plan Lookups
 

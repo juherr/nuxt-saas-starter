@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: MIT
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { FREE_LIMITS } from '~~/shared/utils/plans'
+import { renderSql } from './support/sql'
+
+const db = vi.hoisted(() => {
+  const answers = { subscriptions: [] as { seats: number | null }[], members: [] as { value: number }[] }
+  const where = vi.fn(async (_condition: unknown, _table?: unknown): Promise<unknown[]> => [])
+  const from = vi.fn((table: unknown) => ({ where: (condition: unknown) => where(condition, table) }))
+  return { answers, where, from, select: vi.fn(() => ({ from })) }
+})
+vi.mock('~~/server/utils/db', () => ({ getDB: () => db }))
+
+const schema = await import('~~/server/db/schema')
+const { organizationInvitationLimit, organizationMembershipLimit, seatCapOf } = await import('~~/server/utils/seatLimit')
+
+beforeEach(() => {
+  db.answers.subscriptions = []
+  db.answers.members = []
+  db.where.mockReset()
+  db.where.mockImplementation(async (_condition: unknown, table?: unknown) =>
+    table === schema.subscription ? db.answers.subscriptions : db.answers.members)
+})
+
+describe('seatCapOf', () => {
+  it('caps an organization without a subscription at the free tier\'s seats', () => {
+    expect(seatCapOf([])).toBe(FREE_LIMITS.seats)
+  })
+
+  it('caps a subscribed organization at its purchased seats', () => {
+    expect(seatCapOf([{ seats: 5 }])).toBe(5)
+  })
+
+  // The Stripe plugin may leave seats unset on a plan without seat pricing.
+  it('counts a subscription without seats as one seat', () => {
+    expect(seatCapOf([{ seats: null }])).toBe(1)
+    expect(seatCapOf([{ seats: 0 }])).toBe(1)
+  })
+
+  it('keeps the largest purchase when several subscriptions hold seats', () => {
+    expect(seatCapOf([{ seats: 2 }, { seats: 7 }])).toBe(7)
+  })
+})
+
+describe('organizationMembershipLimit', () => {
+  it('reads the organization\'s active and trialing subscriptions', async () => {
+    db.answers.subscriptions = [{ seats: 3 }]
+
+    await expect(organizationMembershipLimit('org-1')).resolves.toBe(3)
+
+    const { sql, params } = renderSql(db.where.mock.calls[0]?.[0])
+    expect(sql).toBe('("subscription"."reference_id" = $1 and "subscription"."status" in ($2, $3))')
+    expect(params).toEqual(['org-1', 'active', 'trialing'])
+  })
+
+  it('stops a free organization at the free tier\'s seats', async () => {
+    await expect(organizationMembershipLimit('org-1')).resolves.toBe(FREE_LIMITS.seats ?? Number.POSITIVE_INFINITY)
+  })
+})
+
+describe('organizationInvitationLimit', () => {
+  // better-auth refuses when pending invitations >= the limit, so members
+  // plus pending invitations may not exceed the seats.
+  it('leaves room for the seats the members do not fill', async () => {
+    db.answers.subscriptions = [{ seats: 5 }]
+    db.answers.members = [{ value: 2 }]
+
+    await expect(organizationInvitationLimit('org-1')).resolves.toBe(3)
+
+    const memberCall = db.where.mock.calls.find(call => call[1] === schema.member)
+    const { sql, params } = renderSql(memberCall?.[0])
+    expect(sql).toBe('"member"."organization_id" = $1')
+    expect(params).toEqual(['org-1'])
+  })
+
+  it('refuses any invitation from a free organization that has its owner', async () => {
+    db.answers.members = [{ value: 1 }]
+
+    await expect(organizationInvitationLimit('org-1')).resolves.toBe(0)
+  })
+
+  it('never answers below zero when members already exceed the seats', async () => {
+    db.answers.subscriptions = [{ seats: 2 }]
+    db.answers.members = [{ value: 4 }]
+
+    await expect(organizationInvitationLimit('org-1')).resolves.toBe(0)
+  })
+
+  it('counts no members when the count row is missing', async () => {
+    db.answers.subscriptions = [{ seats: 2 }]
+
+    await expect(organizationInvitationLimit('org-1')).resolves.toBe(2)
+  })
+})

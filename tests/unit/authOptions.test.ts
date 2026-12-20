@@ -16,6 +16,12 @@ const createFileService = vi.hoisted(() => vi.fn(async () => fileService))
 vi.mock('~~/server/services/file/fileService', () => ({ createFileService }))
 const settledUpgrade = { context: { body: { plan: 'pro', customerType: 'organization', referenceId: 'org-1', seats: 3 } } }
 const checkoutSeatsOverride = vi.hoisted(() => vi.fn())
+const isStripeConfigured = vi.hoisted(() => vi.fn(() => false))
+const seatLimit = vi.hoisted(() => ({
+  organizationInvitationLimit: vi.fn(async (_organizationId: string) => 2),
+  organizationMembershipLimit: vi.fn(async (_organizationId: string) => 3)
+}))
+vi.mock('~~/server/utils/seatLimit', () => seatLimit)
 
 vi.mock('better-auth', async importOriginal => ({
   ...await importOriginal<typeof import('better-auth')>(),
@@ -42,7 +48,7 @@ vi.mock('~~/server/utils/stripe', () => ({
   canAccessOrganizationBilling: async () => true,
   checkoutSeatsOverride,
   createStripeClient: vi.fn(),
-  isStripeConfigured: () => false,
+  isStripeConfigured,
   resolveUpgradeReferenceId: () => 'org-1',
   setupStripe: vi.fn()
 }))
@@ -147,6 +153,31 @@ describe('the organization create hook', () => {
     const result = await organizationHooks().beforeCreateOrganization({ organization, user })
 
     expect(result).toBeUndefined()
+  })
+})
+
+describe('the organization seat limits', () => {
+  const organizationOptions = (auth: any) => auth.plugins.find((plugin: any) => plugin.id === 'organization').options
+
+  // Without billing, seats cannot be bought: the plugin's defaults apply.
+  it('keeps the plugin defaults when Stripe is not configured', () => {
+    expect(organizationOptions(options).membershipLimit).toBeUndefined()
+    expect(organizationOptions(options).invitationLimit).toBeUndefined()
+  })
+
+  it('reads both limits from the organization\'s seats when Stripe is configured', async () => {
+    isStripeConfigured.mockReturnValue(true)
+    try {
+      const organizationPlugin = organizationOptions(createBetterAuth())
+      const organization = { id: 'org-1' }
+
+      await expect(organizationPlugin.membershipLimit({ id: 'user-1' }, organization)).resolves.toBe(3)
+      await expect(organizationPlugin.invitationLimit({ user: { id: 'user-1' }, organization, member: {} })).resolves.toBe(2)
+      expect(seatLimit.organizationMembershipLimit).toHaveBeenCalledWith('org-1')
+      expect(seatLimit.organizationInvitationLimit).toHaveBeenCalledWith('org-1')
+    } finally {
+      isStripeConfigured.mockReturnValue(false)
+    }
   })
 })
 

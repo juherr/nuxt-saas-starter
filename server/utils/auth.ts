@@ -28,6 +28,7 @@ import { renderDeleteAccount, renderResetPassword, renderTeamInvite, renderVerif
 import { memberHasRoleSql } from './memberRoleSql'
 import { requestClientIp } from './requestClientIp'
 import { runtimeConfig } from './runtimeConfig'
+import { organizationInvitationLimit, organizationMembershipLimit } from './seatLimit'
 import { canAccessOrganizationBilling, checkoutSeatsOverride, createStripeClient, isStripeConfigured, resolveUpgradeReferenceId, setupStripe } from './stripe'
 
 console.log(`Base URL is ${runtimeConfig.public.baseURL}`)
@@ -692,6 +693,13 @@ export const createBetterAuth = () => betterAuth({
       ac,
       roles: orgRoles,
       enableMetadata: true,
+      // Seats are sold with billing: without Stripe, the plugin's defaults apply.
+      ...(isStripeConfigured()
+        ? {
+            membershipLimit: (_user: unknown, organization: { id: string }) => organizationMembershipLimit(organization.id),
+            invitationLimit: ({ organization }: { organization: { id: string } }) => organizationInvitationLimit(organization.id)
+          }
+        : {}),
       organizationHooks: {
         // The plugin hands over the creator as read from the session, which
         // keeps referralCode (an additional user field returned by default),

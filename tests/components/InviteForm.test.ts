@@ -2,7 +2,7 @@ import type { VueWrapper } from '@vue/test-utils'
 // SPDX-License-Identifier: MIT
 import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
-import { createError } from 'h3'
+import { createError, setResponseStatus } from 'h3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import messages from '~/components/members/InviteForm.i18n.json'
@@ -156,6 +156,21 @@ describe('invite form seat dialog on a paid organization', () => {
 
     expect(inviteMember).not.toHaveBeenCalled()
     expect(toastTitles()).toEqual(['Error loading preview'])
+  })
+
+  it('shows the server reason when the preview is refused', async () => {
+    registerEndpoint('/api/stripe/preview-seat-change', {
+      method: 'POST',
+      once: true,
+      handler: (event) => {
+        setResponseStatus(event, 400)
+        return { message: 'Seat limit reached' }
+      }
+    })
+
+    await openSeatDialog()
+
+    expect(lastToast()).toMatchObject({ title: 'Error loading preview', description: 'Seat limit reached' })
   })
 
   it('adds a seat and tells the new seat count', async () => {

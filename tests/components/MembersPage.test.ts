@@ -251,6 +251,28 @@ describe('members page actions', () => {
     expect(toastAdd).not.toHaveBeenCalled()
   })
 
+  it('keeps the member when the removal is declined', async () => {
+    vi.stubGlobal('confirm', vi.fn(() => false))
+    const wrapper = await mountPage()
+    const remove = wrapper.findAllComponents({ name: 'UDropdownMenu' })
+      .flatMap(m => (m.props('items') as { label?: string, onSelect?: () => void }[][]).flat())
+      .find(item => item.label === messages.fr.members.removeFromTeam)
+
+    remove?.onSelect?.()
+    await flushPromises()
+
+    expect(confirm).toHaveBeenCalledWith(messages.fr.members.confirm.remove)
+    expect(removeMember).not.toHaveBeenCalled()
+  })
+
+  it('shows a role it does not know as stored', async () => {
+    memberState.viewerRole = 'member'
+    memberState.role = 'billing'
+    const wrapper = await mountPage()
+
+    expect(wrapper.findAllComponents({ name: 'UBadge' }).map(b => b.text())).toContain('billing')
+  })
+
   it('translates the refresh toasts', async () => {
     const wrapper = await mountPage()
 

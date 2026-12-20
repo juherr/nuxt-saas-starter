@@ -26,6 +26,8 @@ vi.mock('~~/server/utils/db', () => ({
   })
 }))
 vi.mock('~~/server/utils/stripe', () => ({ createStripeClient }))
+// The seat floor has its own tests (stripeUpdateSeatsFloor.test.ts).
+vi.mock('~~/server/utils/seatLimit', () => ({ countSeatsInUse: vi.fn(async () => 0) }))
 vi.mock('~~/server/utils/stripeEmails', () => ({ sendSubscriptionUpdatedEmail: vi.fn() }))
 
 beforeAll(stubNitroGlobals)

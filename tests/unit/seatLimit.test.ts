@@ -4,7 +4,7 @@ import { FREE_LIMITS } from '~~/shared/utils/plans'
 import { renderSql } from './support/sql'
 
 const db = vi.hoisted(() => {
-  const answers = { subscriptions: [] as { seats: number | null }[], members: [] as { value: number }[] }
+  const answers = { subscriptions: [] as { seats: number | null }[], members: [] as { value: number }[], invitations: [] as { value: number }[] }
   const where = vi.fn(async (_condition: unknown, _table?: unknown): Promise<unknown[]> => [])
   const from = vi.fn((table: unknown) => ({ where: (condition: unknown) => where(condition, table) }))
   return { answers, where, from, select: vi.fn(() => ({ from })) }
@@ -12,14 +12,17 @@ const db = vi.hoisted(() => {
 vi.mock('~~/server/utils/db', () => ({ getDB: () => db }))
 
 const schema = await import('~~/server/db/schema')
-const { assertSeatForNewMember, organizationInvitationLimit, seatCapOf } = await import('~~/server/utils/seatLimit')
+const { assertSeatForNewMember, countSeatsInUse, organizationInvitationLimit, seatCapOf } = await import('~~/server/utils/seatLimit')
 
 beforeEach(() => {
   db.answers.subscriptions = []
   db.answers.members = []
+  db.answers.invitations = []
   db.where.mockReset()
   db.where.mockImplementation(async (_condition: unknown, table?: unknown) =>
-    table === schema.subscription ? db.answers.subscriptions : db.answers.members)
+    table === schema.subscription
+      ? db.answers.subscriptions
+      : table === schema.invitation ? db.answers.invitations : db.answers.members)
 })
 
 describe('seatCapOf', () => {
@@ -105,5 +108,25 @@ describe('organizationInvitationLimit', () => {
     db.answers.subscriptions = [{ seats: 2 }]
 
     await expect(organizationInvitationLimit('org-1')).resolves.toBe(2)
+  })
+})
+
+describe('countSeatsInUse', () => {
+  it('adds the pending invitations to the members', async () => {
+    db.answers.members = [{ value: 3 }]
+    db.answers.invitations = [{ value: 2 }]
+
+    await expect(countSeatsInUse('org-1')).resolves.toBe(5)
+
+    const invitationCall = db.where.mock.calls.find(call => call[1] === schema.invitation)
+    const { sql, params } = renderSql(invitationCall?.[0])
+    expect(sql).toBe('("invitation"."organization_id" = $1 and "invitation"."status" = $2)')
+    expect(params).toEqual(['org-1', 'pending'])
+  })
+
+  it('counts no invitations when the count row is missing', async () => {
+    db.answers.members = [{ value: 1 }]
+
+    await expect(countSeatsInUse('org-1')).resolves.toBe(1)
   })
 })

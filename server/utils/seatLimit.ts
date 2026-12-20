@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { APIError } from 'better-auth/api'
 import { and, count, eq, inArray } from 'drizzle-orm'
-import { member, subscription } from '~~/server/db/schema'
+import { invitation, member, subscription } from '~~/server/db/schema'
 import { FREE_LIMITS } from '~~/shared/utils/plans'
 import { getDB } from './db'
 
@@ -70,4 +70,19 @@ export async function organizationInvitationLimit(organizationId: string): Promi
     countOrganizationMembers(organizationId)
   ])
   return cap === null ? Number.POSITIVE_INFINITY : Math.max(0, cap - members)
+}
+
+/**
+ * Seats the organization uses: its members plus its pending invitations, the
+ * floor of a seat downgrade (`POST /api/stripe/update-seats`).
+ */
+export async function countSeatsInUse(organizationId: string): Promise<number> {
+  const [members, [pending]] = await Promise.all([
+    countOrganizationMembers(organizationId),
+    getDB()
+      .select({ value: count() })
+      .from(invitation)
+      .where(and(eq(invitation.organizationId, organizationId), eq(invitation.status, 'pending')))
+  ])
+  return members + (pending?.value ?? 0)
 }

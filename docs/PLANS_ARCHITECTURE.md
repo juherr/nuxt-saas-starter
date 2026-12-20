@@ -135,6 +135,9 @@ meets the same cap as the invite form:
 - Accepting an invitation or adding a member is refused with `ORGANIZATION_MEMBERSHIP_LIMIT_REACHED`
   (403) once the members fill the seats.
 
+`POST /api/stripe/update-seats` refuses (400) fewer seats than members plus pending invitations
+(`countSeatsInUse`), so a downgrade cannot bill fewer seats than the organization holds.
+
 Without Stripe no seat can be bought, so the plugin's defaults (100 members, 100 pending
 invitations) apply.
 

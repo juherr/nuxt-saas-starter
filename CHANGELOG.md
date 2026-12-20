@@ -7,8 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The starter presents itself as **Nuxt SaaS Starter**, with a new layered logo, favicons and web
+  app icons, instead of the upstream HouseOfBetterAuth identity. `.env.example` uses `example.com`
+  addresses and `nuxt_saas_starter` databases; existing `.env` files are not affected. The upstream
+  credits stay in the README and the copyright lines
+  ([#116](https://github.com/juherr/nuxt-saas-starter/issues/116))
+
 ### Fixed
 
+- The `favicon-96x96.png` icon declared in `nuxt.config.ts` exists
+  ([#116](https://github.com/juherr/nuxt-saas-starter/issues/116))
 - The onboarding page renders inside the default layout, with the navbar, footer, language and
   colour mode toggles of the other pages, instead of a bare page
   ([#69](https://github.com/juherr/nuxt-saas-starter/issues/69))

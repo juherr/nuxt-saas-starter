@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: MIT
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderTeamInvite, renderVerifyEmail } from '~~/server/utils/email'
 
-vi.mock('~~/server/utils/runtimeConfig', () => ({
-  runtimeConfig: { public: { appName: 'Acme SaaS' } }
-}))
+const runtimeConfig = vi.hoisted(() => ({ public: { appName: 'Acme SaaS' } }))
+
+vi.mock('~~/server/utils/runtimeConfig', () => ({ runtimeConfig }))
+
+afterEach(() => {
+  runtimeConfig.public.appName = 'Acme SaaS'
+})
 
 describe('email rendering', () => {
   it('renders the verify email template to a full HTML document', async () => {
@@ -28,5 +32,14 @@ describe('email rendering', () => {
     expect(html).toContain('Grace')
     expect(html).toContain('Platform')
     expect(html).toContain(`href="${url}"`)
+  })
+
+  it('names the starter when no app name is configured', async () => {
+    runtimeConfig.public.appName = ''
+
+    const html = await renderVerifyEmail('Ada', 'https://app.example.com/verify?token=abc123')
+
+    expect(html).toContain('Nuxt SaaS Starter')
+    expect(html).not.toContain('HouseOfBetterAuth')
   })
 })

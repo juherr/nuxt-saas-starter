@@ -1,21 +1,20 @@
 <p align="center">
-  <img src="/public/HouseOfBetterAuth.png" alt="HouseOfBetterAuth" height="80" />
+  <img src="/public/logo.svg" alt="Nuxt SaaS Starter" height="80" />
   &nbsp;&nbsp;&nbsp;
-  <strong style="font-size: 2em;">HouseOfBetterAuth</strong>
+  <strong style="font-size: 2em;">Nuxt SaaS Starter</strong>
 </p>
 
 <p align="center">
-  <em>Open-source SaaS starters powered by Better Auth</em>
+  <em>An open-source, multi-tenant SaaS starter for Nuxt, powered by Better Auth and Stripe</em>
 </p>
 
 <p align="center">
-  We build production-ready, open-source SaaS templates using <a href="https://better-auth.com">Better Auth</a>.<br/>
   Skip the boilerplate. Ship faster.
 </p>
 
 ---
 
-## House of Better Auth Nuxt SaaS Starter
+## Nuxt SaaS Starter
 
 [![codecov](https://codecov.io/gh/juherr/nuxt-saas-starter/graph/badge.svg)](https://codecov.io/gh/juherr/nuxt-saas-starter)
 
@@ -753,9 +752,3 @@ Copyright is declared once in [`REUSE.toml`](REUSE.toml). Files that cannot hold
 JSON, Markdown) or that are generated (`server/db/schema/auth.ts`) are licensed there too: add a
 path to its second table rather than a sidecar `.license` file.
 <!-- REUSE-IgnoreEnd -->
-
----
-
-<p align="center">
-  <em>Built by <a href="https://github.com/HouseOfBetterAuth">HouseOfBetterAuth</a></em>
-</p>

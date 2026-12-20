@@ -24,7 +24,7 @@
   sign-up, then `email_verified = true`). That script expects a fresh database in a Postgres container
   (`POSTGRES_CONTAINER`, run through `docker exec`) and fails if the user already exists. The pages
   render `global.appName` (`app/i18n/global.json`), and the tests look for it through
-  `NUXT_APP_NAME`: export `NUXT_APP_NAME='House of BetterAuth'` in the shell that runs vitest (the
+  `NUXT_APP_NAME`: export `NUXT_APP_NAME='Nuxt SaaS Starter'` in the shell that runs vitest (the
   build reads it only for a meta tag). Locally: build and start the app as the job does, install the
   browser (`pnpm exec playwright-core install --only-shell chromium`), then
   `pnpm exec vitest run --project e2e`. A failed test leaves a screenshot of each page still open in

@@ -46,8 +46,8 @@ KV. `.github/workflows/demo.yml` deploys it from `main` and resets its database 
   - `REDIS_URL` switches the KV driver to ioredis, which does not run on Workers.
 - **Render `wrangler.jsonc` before the build.** The `cloudflare-module` preset merges the root `wrangler.jsonc` into
   `.output/server/wrangler.json`, and `wrangler deploy` uses that file ("Using redirected Wrangler configuration").
-  Checked with wrangler 4.163.0 and `wrangler deploy --dry-run`: rendered after the build, the worker was named
-  `houseofbetterauth` and had only the `ASSETS` binding, without KV, Hyperdrive or the vars.
+  Checked with wrangler 4.163.0 and `wrangler deploy --dry-run`: rendered after the build, the worker kept its default
+  name and had only the `ASSETS` binding, without KV, Hyperdrive or the vars.
 - The template is rendered with an explicit variable list,
   `envsubst '${DEMO_KV_ID} ${DEMO_HYPERDRIVE_ID} ${DEMO_BASE_URL}'`. Without it, `envsubst` would also blank
   `"$schema"`.

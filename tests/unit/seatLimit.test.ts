@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FREE_LIMITS } from '~~/shared/utils/plans'
+import { stubNitroGlobals } from './support/nitroGlobals'
 import { renderSql } from './support/sql'
 
 const db = vi.hoisted(() => {
-  const answers = { subscriptions: [] as { seats: number | null }[], members: [] as { value: number }[] }
+  const answers = { subscriptions: [] as { seats: number | null }[], members: [] as { value: number }[], invitations: [] as { value: number }[] }
   const where = vi.fn(async (_condition: unknown, _table?: unknown): Promise<unknown[]> => [])
   const from = vi.fn((table: unknown) => ({ where: (condition: unknown) => where(condition, table) }))
   return { answers, where, from, select: vi.fn(() => ({ from })) }
@@ -12,14 +13,19 @@ const db = vi.hoisted(() => {
 vi.mock('~~/server/utils/db', () => ({ getDB: () => db }))
 
 const schema = await import('~~/server/db/schema')
-const { assertSeatForNewMember, organizationInvitationLimit, seatCapOf } = await import('~~/server/utils/seatLimit')
+const { assertSeatDowngradeAllowed, assertSeatForNewMember, countSeatsInUse, organizationInvitationLimit, seatCapOf } = await import('~~/server/utils/seatLimit')
+
+beforeAll(stubNitroGlobals)
 
 beforeEach(() => {
   db.answers.subscriptions = []
   db.answers.members = []
+  db.answers.invitations = []
   db.where.mockReset()
   db.where.mockImplementation(async (_condition: unknown, table?: unknown) =>
-    table === schema.subscription ? db.answers.subscriptions : db.answers.members)
+    table === schema.subscription
+      ? db.answers.subscriptions
+      : table === schema.invitation ? db.answers.invitations : db.answers.members)
 })
 
 describe('seatCapOf', () => {
@@ -105,5 +111,52 @@ describe('organizationInvitationLimit', () => {
     db.answers.subscriptions = [{ seats: 2 }]
 
     await expect(organizationInvitationLimit('org-1')).resolves.toBe(2)
+  })
+})
+
+describe('countSeatsInUse', () => {
+  it('adds the pending invitations to the members', async () => {
+    db.answers.members = [{ value: 3 }]
+    db.answers.invitations = [{ value: 2 }]
+
+    await expect(countSeatsInUse('org-1')).resolves.toBe(5)
+
+    const invitationCall = db.where.mock.calls.find(call => call[1] === schema.invitation)
+    const { sql, params } = renderSql(invitationCall?.[0])
+    // better-auth leaves an expired invitation pending: skip it.
+    expect(sql).toBe('("invitation"."organization_id" = $1 and "invitation"."status" = $2 and "invitation"."expires_at" > $3)')
+    expect(params.slice(0, 2)).toEqual(['org-1', 'pending'])
+    expect(Date.parse(String(params[2]))).toBeGreaterThan(Date.now() - 60_000)
+  })
+
+  it('counts no invitations when the count row is missing', async () => {
+    db.answers.members = [{ value: 1 }]
+
+    await expect(countSeatsInUse('org-1')).resolves.toBe(1)
+  })
+})
+
+describe('assertSeatDowngradeAllowed', () => {
+  beforeEach(() => {
+    db.answers.members = [{ value: 3 }]
+    db.answers.invitations = [{ value: 1 }]
+  })
+
+  it('refuses a downgrade below members plus pending invitations', async () => {
+    await expect(assertSeatDowngradeAllowed('org-1', 3, 5)).rejects.toMatchObject({
+      statusCode: 400,
+      message: expect.stringContaining('(4)')
+    })
+  })
+
+  it('lets a downgrade reach exactly the seats in use', async () => {
+    await expect(assertSeatDowngradeAllowed('org-1', 4, 5)).resolves.toBeUndefined()
+  })
+
+  // An organization already over its seats must still be able to buy more.
+  it('never refuses raising or keeping the seats, nor reads the count for it', async () => {
+    await expect(assertSeatDowngradeAllowed('org-1', 2, 1)).resolves.toBeUndefined()
+    await expect(assertSeatDowngradeAllowed('org-1', 2, 2)).resolves.toBeUndefined()
+    expect(db.where).not.toHaveBeenCalled()
   })
 })

@@ -4,6 +4,7 @@ import { subscription as subscriptionTable } from '~~/server/db/schema'
 import { findOrganization, selectActiveSubscription } from '~~/server/utils/billing'
 import { useDB } from '~~/server/utils/db'
 import { requireAuthSession, requireOrganizationRole } from '~~/server/utils/organizationAccess'
+import { assertSeatDowngradeAllowed } from '~~/server/utils/seatLimit'
 import { createStripeClient } from '~~/server/utils/stripe'
 import { sendSubscriptionUpdatedEmail } from '~~/server/utils/stripeEmails'
 import { requireSubscriptionItem } from '~~/server/utils/stripeSubscriptionItem'
@@ -60,6 +61,8 @@ export default defineEventHandler(async (event) => {
   const subscriptionItemId = currentItem.id
   const currentSeats = currentItem.quantity || 1
   const isDowngrade = seats < currentSeats
+  // A direct call must not bill fewer seats than the organization uses.
+  await assertSeatDowngradeAllowed(organizationId, seats, currentSeats)
 
   // Update subscription params
   // For downgrades: use 'none' - no proration, no credit (seats just reduce)

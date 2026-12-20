@@ -54,6 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`ORGANIZATION_MEMBERSHIP_LIMIT_REACHED`) once members do: one seat on the free tier, the
   purchased seats on a paid one (`docs/PLANS_ARCHITECTURE.md` › Seat cap)
   ([#215](https://github.com/juherr/nuxt-saas-starter/issues/215))
+- A seat downgrade below the organization's members plus pending invitations is refused (400) by
+  `POST /api/stripe/update-seats` and `preview-seat-change`; the billing page only compared it with
+  the members
+  ([#219](https://github.com/juherr/nuxt-saas-starter/issues/219))
 - The home page Open Graph and Twitter image, `/screenshots/home.webp`, exists
   ([#117](https://github.com/juherr/nuxt-saas-starter/issues/117))
 - The `favicon-96x96.png` icon declared in `nuxt.config.ts` exists

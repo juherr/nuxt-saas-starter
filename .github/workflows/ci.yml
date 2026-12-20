@@ -421,7 +421,7 @@ jobs:
         run: |
           .github/scripts/smoke-sign-in.sh bob bob@example.com demo-extra-password
           .github/scripts/smoke-sign-in.sh carol carol@example.com demo-extra-password
-      - name: Check that a non-member cannot write to another organization
+      - name: Check that a non-member cannot act on another organization
         run: >-
           .github/scripts/smoke-cross-org-write.sh bob carol
           01934b00-0000-7000-8000-000000000102

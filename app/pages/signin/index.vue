@@ -2,7 +2,7 @@
 <i18n src="./i18n.json"></i18n>
 
 <script setup lang="ts">
-import { DEMO_ADMIN_CREDENTIALS, DEMO_USER_CREDENTIALS } from '~~/scripts/demo/seedData'
+import { DEMO_ADMIN_CREDENTIALS, DEMO_USER_CREDENTIALS } from '~~/shared/demo/seedData'
 
 definePageMeta({
   auth: {

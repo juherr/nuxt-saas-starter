@@ -4,7 +4,7 @@ import {
   DEMO_PROTECTED_MEMBER_IDS,
   DEMO_PROTECTED_ORGANIZATION_IDS,
   DEMO_PROTECTED_USER_IDS
-} from '~~/scripts/demo/seedData'
+} from '~~/shared/demo/seedData'
 
 /**
  * What the public demo must keep intact: the seeded accounts (by id and by

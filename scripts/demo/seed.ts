@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Writes the demo data of scripts/demo/seedData.ts into DATABASE_URL.
+// Writes the demo data of shared/demo/seedData.ts into DATABASE_URL.
 //
 // Run with plain Node 26 (type stripping): relative imports carry their
 // `.ts` extension and Nuxt aliases are not available. Expects an empty,
@@ -12,7 +12,7 @@ import { drizzle } from 'drizzle-orm/node-postgres'
 import { pgTable, text, timestamp } from 'drizzle-orm/pg-core'
 import pg from 'pg'
 import { account, invitation, member, organization, user } from '../../server/db/schema/auth.ts'
-import { buildDemoSeed } from './seedData.ts'
+import { buildDemoSeed } from '../../shared/demo/seedData.ts'
 import 'dotenv/config'
 
 // server/db/schema/auditLog.ts imports './auth' without extension, which

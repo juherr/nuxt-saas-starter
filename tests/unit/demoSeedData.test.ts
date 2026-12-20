@@ -12,7 +12,7 @@ import {
   DEMO_PROTECTED_USER_IDS,
   DEMO_USER_CREDENTIALS,
   DEMO_USER_ID
-} from '~~/scripts/demo/seedData'
+} from '~~/shared/demo/seedData'
 
 const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 const DAY_MS = 24 * 60 * 60 * 1000

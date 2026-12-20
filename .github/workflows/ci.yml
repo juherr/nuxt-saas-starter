@@ -402,7 +402,7 @@ jobs:
       - name: Sign in with the demo account
         run: .github/scripts/smoke-sign-in.sh demo-sign-in demo@example.com demo-password
       # demo@example.com is a member of Acme Demo only. The id is the fixed
-      # GLOBEX_LABS_ORGANIZATION_ID of scripts/demo/seedData.ts.
+      # GLOBEX_LABS_ORGANIZATION_ID of shared/demo/seedData.ts.
       - name: Check that a non-member cannot open another organization
         run: >-
           .github/scripts/smoke-cross-org.sh demo-sign-in globex-labs

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
 One change needs action before upgrading, marked **Breaking** below: upgrade every deployment
 through v0.2.x first, so that its API key upgrade query has run
 ([#162](https://github.com/juherr/nuxt-saas-starter/issues/162)).
@@ -16,17 +18,21 @@ through v0.2.x first, so that its API key upgrade query has run
 - Without Redis, the upload rate limit is kept in the new `upload_rate_limit` table, atomic across
   instances and Workers isolates, instead of `hub:kv` behind a per-process lock, which several
   instances or Cloudflare KV could exceed. Run `pnpm db:generate` (README, Upgrading to v0.3.0)
-  ([#29](https://github.com/juherr/nuxt-saas-starter/issues/29))
+  ([#29](https://github.com/juherr/nuxt-saas-starter/issues/29),
+  [#207](https://github.com/juherr/nuxt-saas-starter/pull/207))
 - Creating an API key with a non-empty `metadata` is refused with 400 `METADATA_DISABLED`, and an
   empty or falsy one is not stored: keys belong to an organization and nothing reads their
-  metadata ([#149](https://github.com/juherr/nuxt-saas-starter/issues/149))
+  metadata ([#149](https://github.com/juherr/nuxt-saas-starter/issues/149),
+  [#203](https://github.com/juherr/nuxt-saas-starter/pull/203))
 - `POST /api/auth/subscription/upgrade` answers the same 404 to an organization the caller may
   not bill (not an owner) as to a subscription of another reference, instead of the plugin's 401,
   so the answer no longer tells whether a subscription belongs to that organization
-  ([#17](https://github.com/juherr/nuxt-saas-starter/issues/17))
+  ([#17](https://github.com/juherr/nuxt-saas-starter/issues/17),
+  [#205](https://github.com/juherr/nuxt-saas-starter/pull/205))
 - `requireAuthSession`, `requireOrganizationRole` and `requireOrganizationPermission` moved from
   `server/utils/billing.ts` to `server/utils/organizationAccess.ts`: update the imports of routes
-  added in a fork ([#164](https://github.com/juherr/nuxt-saas-starter/issues/164))
+  added in a fork ([#164](https://github.com/juherr/nuxt-saas-starter/issues/164),
+  [#204](https://github.com/juherr/nuxt-saas-starter/pull/204))
 
 ### Removed
 
@@ -35,10 +41,12 @@ through v0.2.x first, so that its API key upgrade query has run
   foreign key `api_key.reference_id` → `organization.id` where it is missing. A deployment that
   skipped v0.2.x loses those links; the query then refuses while enabled keys belong to no
   organization (README, Upgrading to v0.3.0)
-  ([#162](https://github.com/juherr/nuxt-saas-starter/issues/162))
+  ([#162](https://github.com/juherr/nuxt-saas-starter/issues/162),
+  [#205](https://github.com/juherr/nuxt-saas-starter/pull/205))
 - `syncSubscriptionQuantity` (`server/utils/stripe.ts`), which nothing called: seats change only
   through `/api/stripe/update-seats`, which the user confirms
-  ([#83](https://github.com/juherr/nuxt-saas-starter/issues/83))
+  ([#83](https://github.com/juherr/nuxt-saas-starter/issues/83),
+  [#203](https://github.com/juherr/nuxt-saas-starter/pull/203))
 
 ## [0.2.1] - 2026-11-30
 
@@ -411,7 +419,8 @@ as of 2025-12-14, itself built on NuxSaaS. Changes made before the fork are not 
   ([#76](https://github.com/juherr/nuxt-saas-starter/pull/76),
   [#78](https://github.com/juherr/nuxt-saas-starter/pull/78))
 
-[unreleased]: https://github.com/juherr/nuxt-saas-starter/compare/v0.2.1...HEAD
+[unreleased]: https://github.com/juherr/nuxt-saas-starter/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/juherr/nuxt-saas-starter/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/juherr/nuxt-saas-starter/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/juherr/nuxt-saas-starter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/juherr/nuxt-saas-starter/releases/tag/v0.1.0

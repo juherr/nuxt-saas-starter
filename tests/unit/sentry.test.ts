@@ -67,7 +67,14 @@ describe('sentry url scrubbing', () => {
 
   it('masks query values written in a message', () => {
     expect(scrubSentryText('[GET] "/api/auth/verify-email?token=secret&callbackURL=/": 400'))
-      .toBe('[GET] "/api/auth/verify-email?token=[Filtered]&callbackURL=[Filtered]": 400')
+      .toBe('[GET] "/api/auth/verify-email": 400')
+    expect(scrubSentryText('failed with token=abc?x=1')).toBe('failed with token=abc?x=[Filtered]')
+  })
+
+  it('scrubs the paths written in a message', () => {
+    expect(scrubSentryText('[GET] "/api/auth/reset-password/abc": 500')).toBe('[GET] "/api/auth/reset-password/:token": 500')
+    expect(scrubSentryText('no invitation https://app.example.com/accept-invitation/8f2c6d1e-4b7a-4c55-9a0e-123456789abc here'))
+      .toBe('no invitation https://app.example.com/accept-invitation/[Filtered] here')
     expect(scrubSentryText('Cannot read properties of undefined')).toBe('Cannot read properties of undefined')
   })
 })
@@ -87,6 +94,7 @@ describe('sentry event scrubbing', () => {
       query_string: 'token=t2'
     },
     exception: { values: [{ type: 'FetchError', value: '[POST] "/api/stripe/webhook?secret=w1": 500' }] },
+    contexts: { nuxt: { method: 'GET', path: '/api/auth/reset-password/r1-token' } },
     breadcrumbs: [
       { category: 'console', message: 'session s1' },
       { category: 'fetch', data: { url: '/api/auth/get-session?disableCookieCache=true', method: 'GET' } },
@@ -105,7 +113,7 @@ describe('sentry event scrubbing', () => {
     const { breadcrumbs: _breadcrumbs, ...scrubbed } = scrubSentryEvent(event)
     const serialized = JSON.stringify(scrubbed)
 
-    for (const secret of ['k1', 't1', 't2', 'b1', 'sig-777', 'p1', 'w1', 'olivia', '203.0.113.7'])
+    for (const secret of ['k1', 't1', 't2', 'r1-token', 'b1', 'sig-777', 'p1', 'w1', 'olivia', '203.0.113.7'])
       expect(serialized).not.toContain(secret)
   })
 

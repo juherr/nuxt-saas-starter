@@ -52,9 +52,30 @@ export function scrubSentryUrl(url: string): string {
     .join('/')
 }
 
-/** Masks the query parameter values written inside a free text, such as an error message. */
+// A URL or a path written inside a message, up to a space or a quote.
+const URL_IN_TEXT = /(?:[a-z][a-z\d+.-]*:\/\/|\/)[^\s"'`]*/gi
+
+/**
+ * Scrubs the URLs and paths written inside a free text, such as an error
+ * message, like scrubSentryUrl, and masks any query value left.
+ */
 export function scrubSentryText(text: string): string {
-  return text.replace(QUERY_PARAM, `$1=${FILTERED}`)
+  return text.replace(URL_IN_TEXT, scrubSentryUrl).replace(QUERY_PARAM, `$1=${FILTERED}`)
+}
+
+/** Scrubs the `path` and `url` strings of each context, such as the `nuxt` context of server errors. */
+function scrubContexts(contexts: NonNullable<ErrorEvent['contexts']>): ErrorEvent['contexts'] {
+  return Object.fromEntries(Object.entries(contexts).map(([name, context]) => {
+    if (!context)
+      return [name, context]
+    const scrubbed = { ...context }
+    for (const key of ['path', 'url']) {
+      const value = scrubbed[key]
+      if (typeof value === 'string')
+        scrubbed[key] = scrubSentryUrl(value)
+    }
+    return [name, scrubbed]
+  }))
 }
 
 const URL_DATA_KEYS = ['url', 'from', 'to'] as const
@@ -84,7 +105,8 @@ export function scrubSentryBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb | null
 /**
  * Last filter before an error leaves the app, behind SENTRY_DATA_COLLECTION:
  * removes the user and the request data an integration may still have set,
- * and the query strings left in URLs and messages. The breadcrumbs were
+ * and scrubs the URLs of the request, the transaction, the contexts and the
+ * messages. The breadcrumbs were
  * already scrubbed one by one.
  */
 export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
@@ -97,6 +119,8 @@ export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
     scrubbed.transaction = scrubSentryUrl(event.transaction)
   if (event.message)
     scrubbed.message = scrubSentryText(event.message)
+  if (event.contexts)
+    scrubbed.contexts = scrubContexts(event.contexts)
   if (event.exception?.values) {
     scrubbed.exception = {
       ...event.exception,

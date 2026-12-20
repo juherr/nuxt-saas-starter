@@ -35,9 +35,9 @@ commit.
   tokens, OAuth codes), database query data and local variables of stack frames.
 - `scrubSentryEvent`, the last step before an event leaves the app, removes
   again the user and the request cookies, headers, body and query string that
-  an integration may have set, and masks query values written inside error
-  messages.
-- Every URL of an event (request, transaction, breadcrumbs) loses its query
+  an integration may have set.
+- Every URL of an event (request, transaction, `path` and `url` of the
+  contexts, breadcrumbs, and URLs or paths written inside messages) loses its query
   string and fragment, the secret routes of the access log
   (`shared/utils/urlSecrets.ts`, such as the password reset token) are
   redacted, and a path segment of 20 or more letters, digits, `-` or `_`

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
+import messages from '~/pages/[slug]/members.i18n.json'
 import MembersPage from '~/pages/[slug]/members.vue'
 
 // better-auth stores a member holding several roles as one comma-separated
@@ -16,23 +18,56 @@ interface RoleMenuItem {
   onUpdateChecked: (checked: boolean) => void
 }
 
-const { updateMemberRole, memberState } = vi.hoisted(() => ({
+const { updateMemberRole, removeMember, cancelInvitation, fetchSession, toastAdd, copy, memberState } = vi.hoisted(() => ({
+  copy: vi.fn(async () => {}),
   updateMemberRole: vi.fn(),
-  memberState: { role: 'admin,member', viewerRole: 'owner' }
+  removeMember: vi.fn(),
+  cancelInvitation: vi.fn(),
+  fetchSession: vi.fn(),
+  toastAdd: vi.fn(),
+  memberState: {
+    role: 'admin,member',
+    viewerRole: 'owner',
+    invitations: [] as { id: string, email: string, role: string, status: string }[]
+  }
 }))
 
-mockNuxtImport('useToast', () => () => ({ add: vi.fn() }))
+type Locale = keyof typeof messages
+
+const i18nState = vi.hoisted(() => ({ locale: 'en' as string }))
+
+// Resolves a key against the page's own translations, so a hard-coded label
+// or a missing key shows up as a raw string.
+function translate(key: string, params: Record<string, unknown> = {}) {
+  let node: unknown = messages[i18nState.locale as Locale]
+  for (const part of key.split('.')) {
+    if (typeof node !== 'object' || node === null || !(part in node))
+      return key
+    node = (node as Record<string, unknown>)[part]
+  }
+  return typeof node === 'string'
+    ? node.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? ''))
+    : key
+}
+
+vi.mock('@vueuse/core', async importOriginal => ({
+  ...await importOriginal<typeof import('@vueuse/core')>(),
+  useClipboard: () => ({ copy })
+}))
+
+mockNuxtImport('useI18n', () => () => ({ t: translate }))
+mockNuxtImport('useToast', () => () => ({ add: toastAdd }))
 mockNuxtImport('useAuth', () => () => ({
-  organization: { updateMemberRole },
+  organization: { updateMemberRole, removeMember, cancelInvitation },
   session: ref({ activeOrganizationId: 'org-1' }),
   user: ref({ id: 'user-1' }),
-  fetchSession: async () => {},
+  fetchSession,
   refreshActiveOrg: async () => {},
   useActiveOrganization: () => ref({
     data: {
       id: 'org-1',
       name: 'Acme',
-      invitations: [],
+      invitations: memberState.invitations,
       members: [
         { id: 'member-1', userId: 'user-1', role: memberState.viewerRole, user: { name: 'Olivia', email: 'olivia@example.com' } },
         { id: 'member-2', userId: 'user-2', role: memberState.role, user: { name: 'Adam', email: 'adam@example.com' } }
@@ -61,6 +96,7 @@ async function mountRoleMenu() {
 
 describe('members page role menu', () => {
   beforeEach(() => {
+    i18nState.locale = 'en'
     memberState.viewerRole = 'owner'
     updateMemberRole.mockReset()
     updateMemberRole.mockResolvedValue({ error: null })
@@ -121,6 +157,7 @@ describe('members page role badge', () => {
   }
 
   beforeEach(() => {
+    i18nState.locale = 'en'
     memberState.viewerRole = 'owner'
   })
 
@@ -135,5 +172,145 @@ describe('members page role badge', () => {
     memberState.role = 'owner,admin'
 
     expect(await badgeTexts()).toContain('Owner, Admin')
+  })
+
+  it('shows the role labels and the page in the viewer\'s language', async () => {
+    i18nState.locale = 'fr'
+    memberState.viewerRole = 'member'
+    memberState.role = 'admin,member'
+    const wrapper = await mountSuspended(MembersPage, {
+      global: { stubs: { MembersInviteForm: true } }
+    })
+
+    expect(wrapper.findAllComponents({ name: 'UBadge' }).map(b => b.text())).toContain('Administrateur, Membre')
+    expect(wrapper.text()).toContain('Membres de l’équipe')
+    expect(wrapper.text()).toContain('2 membres')
+    expect(wrapper.text()).not.toContain('members.')
+  })
+})
+
+describe('members page actions', () => {
+  const toastTitles = () => toastAdd.mock.calls.map(([toast]) => (toast as { title: string }).title)
+
+  async function mountPage() {
+    return mountSuspended(MembersPage, {
+      global: { stubs: { MembersInviteForm: true } }
+    })
+  }
+
+  function button(wrapper: Awaited<ReturnType<typeof mountPage>>, label: string) {
+    const found = wrapper.findAllComponents({ name: 'UButton' }).find(b => b.attributes('aria-label') === label)
+    if (!found)
+      throw new Error(`no ${label} button`)
+    return found
+  }
+
+  beforeEach(() => {
+    i18nState.locale = 'fr'
+    memberState.viewerRole = 'owner'
+    memberState.role = 'member'
+    memberState.invitations = [{ id: 'inv-1', email: 'zoe@example.com', role: 'admin', status: 'pending' }]
+    toastAdd.mockReset()
+    fetchSession.mockReset()
+    fetchSession.mockResolvedValue(undefined)
+    removeMember.mockReset()
+    cancelInvitation.mockReset()
+    vi.stubGlobal('confirm', vi.fn(() => true))
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    memberState.invitations = []
+  })
+
+  it('shows a pending invitation with its translated role', async () => {
+    const wrapper = await mountPage()
+
+    expect(wrapper.text()).toContain('Invitations en attente')
+    expect(wrapper.text()).toContain('Rôle : Administrateur')
+  })
+
+  it('copies an invitation link and says so', async () => {
+    const wrapper = await mountPage()
+
+    await button(wrapper, 'Copier le lien d’invitation').trigger('click')
+    await flushPromises()
+
+    expect(copy).toHaveBeenCalledWith(expect.stringContaining('inv-1'))
+    expect(toastTitles()).toEqual([messages.fr.members.toast.linkCopied])
+  })
+
+  it('keeps the invitation and the member when the confirmation is declined', async () => {
+    vi.stubGlobal('confirm', vi.fn(() => false))
+    const wrapper = await mountPage()
+
+    await button(wrapper, 'Révoquer l’invitation').trigger('click')
+    await flushPromises()
+
+    expect(cancelInvitation).not.toHaveBeenCalled()
+    expect(toastAdd).not.toHaveBeenCalled()
+  })
+
+  it('keeps the member when the removal is declined', async () => {
+    vi.stubGlobal('confirm', vi.fn(() => false))
+    const wrapper = await mountPage()
+    const remove = wrapper.findAllComponents({ name: 'UDropdownMenu' })
+      .flatMap(m => (m.props('items') as { label?: string, onSelect?: () => void }[][]).flat())
+      .find(item => item.label === messages.fr.members.removeFromTeam)
+
+    remove?.onSelect?.()
+    await flushPromises()
+
+    expect(confirm).toHaveBeenCalledWith(messages.fr.members.confirm.remove)
+    expect(removeMember).not.toHaveBeenCalled()
+  })
+
+  it('shows a role it does not know as stored', async () => {
+    memberState.viewerRole = 'member'
+    memberState.role = 'billing'
+    const wrapper = await mountPage()
+
+    expect(wrapper.findAllComponents({ name: 'UBadge' }).map(b => b.text())).toContain('billing')
+  })
+
+  it('translates the refresh toasts', async () => {
+    const wrapper = await mountPage()
+
+    await button(wrapper, 'Actualiser').trigger('click')
+    await flushPromises()
+    fetchSession.mockRejectedValueOnce(new Error('offline'))
+    await button(wrapper, 'Actualiser').trigger('click')
+    await flushPromises()
+
+    expect(toastTitles()).toEqual([messages.fr.members.toast.refreshed, messages.fr.members.toast.refreshError])
+  })
+
+  it('translates the revoke confirmation and toasts', async () => {
+    cancelInvitation.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { message: 'gone' } })
+    const wrapper = await mountPage()
+
+    await button(wrapper, 'Révoquer l’invitation').trigger('click')
+    await flushPromises()
+    await button(wrapper, 'Révoquer l’invitation').trigger('click')
+    await flushPromises()
+
+    expect(confirm).toHaveBeenCalledWith(messages.fr.members.confirm.revoke)
+    expect(toastTitles()).toEqual([messages.fr.members.toast.invitationRevoked, messages.fr.members.toast.revokeError])
+  })
+
+  it('translates the remove confirmation and toasts', async () => {
+    removeMember.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { message: 'denied' } })
+    const wrapper = await mountPage()
+    const menu = wrapper.findAllComponents({ name: 'UDropdownMenu' })
+      .find(m => (m.props('items') as { label?: string }[][]).flat().some(item => item.label === messages.fr.members.removeFromTeam))
+    const remove = (menu?.props('items') as { label?: string, onSelect?: () => void }[][]).flat().find(item => item.label === messages.fr.members.removeFromTeam)
+
+    remove?.onSelect?.()
+    await flushPromises()
+    remove?.onSelect?.()
+    await flushPromises()
+
+    expect(confirm).toHaveBeenCalledWith(messages.fr.members.confirm.remove)
+    expect(toastTitles()).toEqual([messages.fr.members.toast.memberRemoved, messages.fr.members.toast.removeError])
   })
 })

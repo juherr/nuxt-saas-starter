@@ -1,0 +1,142 @@
+{
+  "en": {
+    "members": {
+      "title": "Team Members",
+      "refresh": "Refresh",
+      "membersOf": "{name} Members",
+      "countOne": "{count} member",
+      "countOther": "{count} members",
+      "removeFromTeam": "Remove from team",
+      "memberActions": "Member actions",
+      "pendingInvitations": "Pending Invitations",
+      "invitationRole": "Role: {role}",
+      "copyLink": "Copy invitation link",
+      "revoke": "Revoke invitation",
+      "confirm": {
+        "remove": "Are you sure you want to remove this member?",
+        "revoke": "Are you sure you want to revoke this invitation?"
+      },
+      "toast": {
+        "linkCopied": "Link copied to clipboard",
+        "refreshed": "Data refreshed",
+        "refreshError": "Error refreshing data",
+        "roleUpdated": "Role updated",
+        "roleUpdateError": "Error updating role",
+        "memberRemoved": "Member removed",
+        "removeError": "Error removing member",
+        "invitationRevoked": "Invitation revoked",
+        "revokeError": "Error revoking invitation"
+      },
+      "roles": {
+        "owner": "Owner",
+        "admin": "Admin",
+        "member": "Member"
+      }
+    }
+  },
+  "zh-CN": {
+    "members": {
+      "title": "团队成员",
+      "refresh": "刷新",
+      "membersOf": "{name} 的成员",
+      "countOne": "{count} 名成员",
+      "countOther": "{count} 名成员",
+      "removeFromTeam": "从团队中移除",
+      "memberActions": "成员操作",
+      "pendingInvitations": "待处理的邀请",
+      "invitationRole": "角色：{role}",
+      "copyLink": "复制邀请链接",
+      "revoke": "撤销邀请",
+      "confirm": {
+        "remove": "确定要移除该成员吗？",
+        "revoke": "确定要撤销该邀请吗？"
+      },
+      "toast": {
+        "linkCopied": "链接已复制到剪贴板",
+        "refreshed": "数据已刷新",
+        "refreshError": "刷新数据时出错",
+        "roleUpdated": "角色已更新",
+        "roleUpdateError": "更新角色时出错",
+        "memberRemoved": "成员已移除",
+        "removeError": "移除成员时出错",
+        "invitationRevoked": "邀请已撤销",
+        "revokeError": "撤销邀请时出错"
+      },
+      "roles": {
+        "owner": "所有者",
+        "admin": "管理员",
+        "member": "成员"
+      }
+    }
+  },
+  "ja": {
+    "members": {
+      "title": "チームメンバー",
+      "refresh": "更新",
+      "membersOf": "{name} のメンバー",
+      "countOne": "メンバー {count} 名",
+      "countOther": "メンバー {count} 名",
+      "removeFromTeam": "チームから削除",
+      "memberActions": "メンバーの操作",
+      "pendingInvitations": "保留中の招待",
+      "invitationRole": "役割: {role}",
+      "copyLink": "招待リンクをコピー",
+      "revoke": "招待を取り消す",
+      "confirm": {
+        "remove": "このメンバーを削除してもよろしいですか？",
+        "revoke": "この招待を取り消してもよろしいですか？"
+      },
+      "toast": {
+        "linkCopied": "リンクをクリップボードにコピーしました",
+        "refreshed": "データを更新しました",
+        "refreshError": "データの更新中にエラーが発生しました",
+        "roleUpdated": "役割を更新しました",
+        "roleUpdateError": "役割の更新中にエラーが発生しました",
+        "memberRemoved": "メンバーを削除しました",
+        "removeError": "メンバーの削除中にエラーが発生しました",
+        "invitationRevoked": "招待を取り消しました",
+        "revokeError": "招待の取り消し中にエラーが発生しました"
+      },
+      "roles": {
+        "owner": "オーナー",
+        "admin": "管理者",
+        "member": "メンバー"
+      }
+    }
+  },
+  "fr": {
+    "members": {
+      "title": "Membres de l’équipe",
+      "refresh": "Actualiser",
+      "membersOf": "Membres de {name}",
+      "countOne": "{count} membre",
+      "countOther": "{count} membres",
+      "removeFromTeam": "Retirer de l’équipe",
+      "memberActions": "Actions sur le membre",
+      "pendingInvitations": "Invitations en attente",
+      "invitationRole": "Rôle : {role}",
+      "copyLink": "Copier le lien d’invitation",
+      "revoke": "Révoquer l’invitation",
+      "confirm": {
+        "remove": "Voulez-vous vraiment retirer ce membre ?",
+        "revoke": "Voulez-vous vraiment révoquer cette invitation ?"
+      },
+      "toast": {
+        "linkCopied": "Lien copié dans le presse-papiers",
+        "refreshed": "Données actualisées",
+        "refreshError": "Erreur lors de l’actualisation",
+        "roleUpdated": "Rôle mis à jour",
+        "roleUpdateError": "Erreur lors de la mise à jour du rôle",
+        "memberRemoved": "Membre retiré",
+        "removeError": "Erreur lors du retrait du membre",
+        "invitationRevoked": "Invitation révoquée",
+        "revokeError": "Erreur lors de la révocation de l’invitation"
+      },
+      "roles": {
+        "owner": "Propriétaire",
+        "admin": "Administrateur",
+        "member": "Membre"
+      }
+    }
+  }
+}

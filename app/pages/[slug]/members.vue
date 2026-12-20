@@ -1,4 +1,6 @@
 <!-- SPDX-License-Identifier: MIT -->
+<i18n src="./members.i18n.json"></i18n>
+
 <script setup lang="ts">
 /**
  * Members Page
@@ -16,6 +18,7 @@ definePageMeta({
 const { organization, useActiveOrganization, session, user, fetchSession, refreshActiveOrg } = useAuth()
 const activeOrg = useActiveOrganization()
 const toast = useToast()
+const { t } = useI18n()
 const { copy } = useClipboard()
 
 const loading = ref(false)
@@ -71,7 +74,7 @@ async function copyLink(invitationId: string) {
   const link = getInviteLink(invitationId)
   if (link) {
     await copy(link)
-    toast.add({ title: 'Link copied to clipboard', color: 'success' })
+    toast.add({ title: t('members.toast.linkCopied'), color: 'success' })
   }
 }
 
@@ -80,9 +83,9 @@ async function refreshPage() {
   try {
     await fetchSession()
     await refreshActiveOrg()
-    toast.add({ title: 'Data refreshed', color: 'success' })
+    toast.add({ title: t('members.toast.refreshed'), color: 'success' })
   } catch {
-    toast.add({ title: 'Error refreshing data', color: 'error' })
+    toast.add({ title: t('members.toast.refreshError'), color: 'error' })
   } finally {
     loading.value = false
   }
@@ -109,12 +112,12 @@ async function updateMemberRole(memberId: string, newRoles: string[]) {
     if (error)
       throw error
 
-    toast.add({ title: 'Role updated', color: 'success' })
+    toast.add({ title: t('members.toast.roleUpdated'), color: 'success' })
     await fetchSession()
     await refreshActiveOrg()
   } catch (e: any) {
     toast.add({
-      title: 'Error updating role',
+      title: t('members.toast.roleUpdateError'),
       description: e.message,
       color: 'error'
     })
@@ -127,7 +130,7 @@ async function removeMember(memberId: string) {
   if (!activeOrg.value?.data?.id)
     return
   // eslint-disable-next-line no-alert
-  if (!confirm('Are you sure you want to remove this member?'))
+  if (!confirm(t('members.confirm.remove')))
     return
 
   loading.value = true
@@ -140,12 +143,12 @@ async function removeMember(memberId: string) {
     if (error)
       throw error
 
-    toast.add({ title: 'Member removed', color: 'success' })
+    toast.add({ title: t('members.toast.memberRemoved'), color: 'success' })
     await fetchSession()
     await refreshActiveOrg()
   } catch (e: any) {
     toast.add({
-      title: 'Error removing member',
+      title: t('members.toast.removeError'),
       description: e.message,
       color: 'error'
     })
@@ -158,7 +161,7 @@ async function revokeInvitation(invitationId: string) {
   if (!activeOrg.value?.data?.id)
     return
   // eslint-disable-next-line no-alert
-  if (!confirm('Are you sure you want to revoke this invitation?'))
+  if (!confirm(t('members.confirm.revoke')))
     return
 
   loading.value = true
@@ -168,12 +171,12 @@ async function revokeInvitation(invitationId: string) {
     if (error)
       throw error
 
-    toast.add({ title: 'Invitation revoked', color: 'success' })
+    toast.add({ title: t('members.toast.invitationRevoked'), color: 'success' })
     await fetchSession()
     await refreshActiveOrg()
   } catch (e: any) {
     toast.add({
-      title: 'Error revoking invitation',
+      title: t('members.toast.revokeError'),
       description: e.message,
       color: 'error'
     })
@@ -182,31 +185,34 @@ async function revokeInvitation(invitationId: string) {
   }
 }
 
-const roles = [
-  { label: 'Member', value: 'member' },
-  { label: 'Admin', value: 'admin' },
-  { label: 'Owner', value: 'owner' }
-]
+const roles = ['member', 'admin', 'owner'] as const
+type Role = typeof roles[number]
+
+function isRole(value: string): value is Role {
+  return (roles as readonly string[]).includes(value)
+}
+
+function roleLabel(value: string) {
+  return isRole(value) ? t(`members.roles.${value}`) : value
+}
 
 // A member may hold several roles, stored as one comma-separated value.
 function roleMenuItems(member: { id: string, role: string }) {
   const held = parseRoles(member.role)
-  return roles.filter(r => r.value !== 'owner').map((r) => {
-    const checked = held.includes(r.value)
+  return roles.filter(role => role !== 'owner').map((role) => {
+    const checked = held.includes(role)
     return {
-      label: r.label,
+      label: roleLabel(role),
       type: 'checkbox' as const,
       checked,
       disabled: checked && held.length === 1,
-      onUpdateChecked: (next: boolean) => updateMemberRole(member.id, toggleOrgRole(held, r.value, next))
+      onUpdateChecked: (next: boolean) => updateMemberRole(member.id, toggleOrgRole(held, role, next))
     }
   })
 }
 
 function roleLabels(role: string) {
-  return parseRoles(role)
-    .map(value => roles.find(r => r.value === value)?.label ?? value)
-    .join(', ')
+  return parseRoles(role).map(roleLabel).join(', ')
 }
 </script>
 
@@ -214,9 +220,10 @@ function roleLabels(role: string) {
   <div class="max-w-4xl mx-auto py-8 px-4">
     <div class="flex justify-between items-center mb-8">
       <h1 class="text-3xl font-semibold">
-        Team Members
+        {{ t('members.title') }}
       </h1>
       <UButton
+        :aria-label="t('members.refresh')"
         icon="i-lucide-refresh-cw"
         variant="ghost"
         color="neutral"
@@ -230,10 +237,10 @@ function roleLabels(role: string) {
         <template #header>
           <div class="flex justify-between items-center">
             <h3 class="text-lg font-semibold">
-              {{ activeOrg.data.name }} Members
+              {{ t('members.membersOf', { name: activeOrg.data.name }) }}
             </h3>
             <UBadge color="neutral">
-              {{ activeOrg.data.members.length }} {{ activeOrg.data.members.length === 1 ? 'member' : 'members' }}
+              {{ t(activeOrg.data.members.length === 1 ? 'members.countOne' : 'members.countOther', { count: activeOrg.data.members.length }) }}
             </UBadge>
           </div>
         </template>
@@ -297,13 +304,14 @@ function roleLabels(role: string) {
               <UDropdownMenu
                 v-if="canManageMembers && !isOwner(member.role)"
                 :items="[[{
-                  label: 'Remove from team',
+                  label: t('members.removeFromTeam'),
                   icon: 'i-lucide-user-minus',
                   class: 'text-red-600 cursor-pointer',
                   onSelect: () => removeMember(member.id)
                 }]]"
               >
                 <UButton
+                  :aria-label="t('members.memberActions')"
                   icon="i-lucide-more-horizontal"
                   variant="ghost"
                   size="xs"
@@ -323,7 +331,7 @@ function roleLabels(role: string) {
       >
         <template #header>
           <h3 class="text-lg font-semibold">
-            Pending Invitations
+            {{ t('members.pendingInvitations') }}
           </h3>
         </template>
         <div class="space-y-4">
@@ -344,12 +352,13 @@ function roleLabels(role: string) {
                   {{ invitation.email }}
                 </div>
                 <div class="text-xs text-muted-foreground">
-                  Role: {{ invitation.role }}
+                  {{ t('members.invitationRole', { role: roleLabels(invitation.role) }) }}
                 </div>
               </div>
             </div>
             <div class="flex items-center gap-2">
               <UButton
+                :aria-label="t('members.copyLink')"
                 icon="i-lucide-copy"
                 variant="ghost"
                 size="xs"
@@ -359,6 +368,7 @@ function roleLabels(role: string) {
               />
               <UButton
                 v-if="canManageMembers"
+                :aria-label="t('members.revoke')"
                 icon="i-lucide-x"
                 variant="ghost"
                 size="xs"

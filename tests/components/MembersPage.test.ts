@@ -2,6 +2,7 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
+import messages from '~/pages/[slug]/members.i18n.json'
 import MembersPage from '~/pages/[slug]/members.vue'
 
 // better-auth stores a member holding several roles as one comma-separated
@@ -21,6 +22,25 @@ const { updateMemberRole, memberState } = vi.hoisted(() => ({
   memberState: { role: 'admin,member', viewerRole: 'owner' }
 }))
 
+type Locale = keyof typeof messages
+
+const i18nState = vi.hoisted(() => ({ locale: 'en' as string }))
+
+// Resolves a key against the page's own translations, so a hard-coded label
+// or a missing key shows up as a raw string.
+function translate(key: string, params: Record<string, unknown> = {}) {
+  let node: unknown = messages[i18nState.locale as Locale]
+  for (const part of key.split('.')) {
+    if (typeof node !== 'object' || node === null || !(part in node))
+      return key
+    node = (node as Record<string, unknown>)[part]
+  }
+  return typeof node === 'string'
+    ? node.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? ''))
+    : key
+}
+
+mockNuxtImport('useI18n', () => () => ({ t: translate }))
 mockNuxtImport('useToast', () => () => ({ add: vi.fn() }))
 mockNuxtImport('useAuth', () => () => ({
   organization: { updateMemberRole },
@@ -61,6 +81,7 @@ async function mountRoleMenu() {
 
 describe('members page role menu', () => {
   beforeEach(() => {
+    i18nState.locale = 'en'
     memberState.viewerRole = 'owner'
     updateMemberRole.mockReset()
     updateMemberRole.mockResolvedValue({ error: null })
@@ -121,6 +142,7 @@ describe('members page role badge', () => {
   }
 
   beforeEach(() => {
+    i18nState.locale = 'en'
     memberState.viewerRole = 'owner'
   })
 
@@ -135,5 +157,19 @@ describe('members page role badge', () => {
     memberState.role = 'owner,admin'
 
     expect(await badgeTexts()).toContain('Owner, Admin')
+  })
+
+  it('shows the role labels and the page in the viewer\'s language', async () => {
+    i18nState.locale = 'fr'
+    memberState.viewerRole = 'member'
+    memberState.role = 'admin,member'
+    const wrapper = await mountSuspended(MembersPage, {
+      global: { stubs: { MembersInviteForm: true } }
+    })
+
+    expect(wrapper.findAllComponents({ name: 'UBadge' }).map(b => b.text())).toContain('Administrateur, Membre')
+    expect(wrapper.text()).toContain('Membres de l’équipe')
+    expect(wrapper.text()).toContain('2 membres')
+    expect(wrapper.text()).not.toContain('members.')
   })
 })

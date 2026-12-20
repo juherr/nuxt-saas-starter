@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import messages from '~/pages/[slug]/members.i18n.json'
 import MembersPage from '~/pages/[slug]/members.vue'
@@ -17,9 +18,17 @@ interface RoleMenuItem {
   onUpdateChecked: (checked: boolean) => void
 }
 
-const { updateMemberRole, memberState } = vi.hoisted(() => ({
+const { updateMemberRole, removeMember, cancelInvitation, fetchSession, toastAdd, memberState } = vi.hoisted(() => ({
   updateMemberRole: vi.fn(),
-  memberState: { role: 'admin,member', viewerRole: 'owner' }
+  removeMember: vi.fn(),
+  cancelInvitation: vi.fn(),
+  fetchSession: vi.fn(),
+  toastAdd: vi.fn(),
+  memberState: {
+    role: 'admin,member',
+    viewerRole: 'owner',
+    invitations: [] as { id: string, email: string, role: string, status: string }[]
+  }
 }))
 
 type Locale = keyof typeof messages
@@ -41,18 +50,18 @@ function translate(key: string, params: Record<string, unknown> = {}) {
 }
 
 mockNuxtImport('useI18n', () => () => ({ t: translate }))
-mockNuxtImport('useToast', () => () => ({ add: vi.fn() }))
+mockNuxtImport('useToast', () => () => ({ add: toastAdd }))
 mockNuxtImport('useAuth', () => () => ({
-  organization: { updateMemberRole },
+  organization: { updateMemberRole, removeMember, cancelInvitation },
   session: ref({ activeOrganizationId: 'org-1' }),
   user: ref({ id: 'user-1' }),
-  fetchSession: async () => {},
+  fetchSession,
   refreshActiveOrg: async () => {},
   useActiveOrganization: () => ref({
     data: {
       id: 'org-1',
       name: 'Acme',
-      invitations: [],
+      invitations: memberState.invitations,
       members: [
         { id: 'member-1', userId: 'user-1', role: memberState.viewerRole, user: { name: 'Olivia', email: 'olivia@example.com' } },
         { id: 'member-2', userId: 'user-2', role: memberState.role, user: { name: 'Adam', email: 'adam@example.com' } }
@@ -171,5 +180,88 @@ describe('members page role badge', () => {
     expect(wrapper.text()).toContain('Membres de l’équipe')
     expect(wrapper.text()).toContain('2 membres')
     expect(wrapper.text()).not.toContain('members.')
+  })
+})
+
+describe('members page actions', () => {
+  const toastTitles = () => toastAdd.mock.calls.map(([toast]) => (toast as { title: string }).title)
+
+  async function mountPage() {
+    return mountSuspended(MembersPage, {
+      global: { stubs: { MembersInviteForm: true } }
+    })
+  }
+
+  function button(wrapper: Awaited<ReturnType<typeof mountPage>>, label: string) {
+    const found = wrapper.findAllComponents({ name: 'UButton' }).find(b => b.attributes('aria-label') === label)
+    if (!found)
+      throw new Error(`no ${label} button`)
+    return found
+  }
+
+  beforeEach(() => {
+    i18nState.locale = 'fr'
+    memberState.viewerRole = 'owner'
+    memberState.role = 'member'
+    memberState.invitations = [{ id: 'inv-1', email: 'zoe@example.com', role: 'admin', status: 'pending' }]
+    toastAdd.mockReset()
+    fetchSession.mockReset()
+    fetchSession.mockResolvedValue(undefined)
+    removeMember.mockReset()
+    cancelInvitation.mockReset()
+    vi.stubGlobal('confirm', vi.fn(() => true))
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    memberState.invitations = []
+  })
+
+  it('shows a pending invitation with its translated role', async () => {
+    const wrapper = await mountPage()
+
+    expect(wrapper.text()).toContain('Invitations en attente')
+    expect(wrapper.text()).toContain('Rôle : Administrateur')
+  })
+
+  it('translates the refresh toasts', async () => {
+    const wrapper = await mountPage()
+
+    await button(wrapper, 'Actualiser').trigger('click')
+    await flushPromises()
+    fetchSession.mockRejectedValueOnce(new Error('offline'))
+    await button(wrapper, 'Actualiser').trigger('click')
+    await flushPromises()
+
+    expect(toastTitles()).toEqual([messages.fr.members.toast.refreshed, messages.fr.members.toast.refreshError])
+  })
+
+  it('translates the revoke confirmation and toasts', async () => {
+    cancelInvitation.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { message: 'gone' } })
+    const wrapper = await mountPage()
+
+    await button(wrapper, 'Révoquer l’invitation').trigger('click')
+    await flushPromises()
+    await button(wrapper, 'Révoquer l’invitation').trigger('click')
+    await flushPromises()
+
+    expect(confirm).toHaveBeenCalledWith(messages.fr.members.confirm.revoke)
+    expect(toastTitles()).toEqual([messages.fr.members.toast.invitationRevoked, messages.fr.members.toast.revokeError])
+  })
+
+  it('translates the remove confirmation and toasts', async () => {
+    removeMember.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { message: 'denied' } })
+    const wrapper = await mountPage()
+    const menu = wrapper.findAllComponents({ name: 'UDropdownMenu' })
+      .find(m => (m.props('items') as { label?: string }[][]).flat().some(item => item.label === messages.fr.members.removeFromTeam))
+    const remove = (menu?.props('items') as { label?: string, onSelect?: () => void }[][]).flat().find(item => item.label === messages.fr.members.removeFromTeam)
+
+    remove?.onSelect?.()
+    await flushPromises()
+    remove?.onSelect?.()
+    await flushPromises()
+
+    expect(confirm).toHaveBeenCalledWith(messages.fr.members.confirm.remove)
+    expect(toastTitles()).toEqual([messages.fr.members.toast.memberRemoved, messages.fr.members.toast.removeError])
   })
 })

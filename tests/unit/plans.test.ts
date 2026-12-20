@@ -8,6 +8,7 @@ import {
   FREE_FEATURES,
   FREE_LIMITS,
   getPlanLimits,
+  getSeatLimit,
   PAID_TIERS,
   PLAN_FEATURES,
   planFeatureMessageKey
@@ -34,11 +35,14 @@ describe('plan limits', () => {
     ['pro', 'apiAccess', false],
     ['business', 'apiAccess', true],
     ['free', 'removeBranding', false],
-    ['pro', 'removeBranding', true],
-    ['free', 'seats', 1],
-    ['pro', 'seats', null]
+    ['pro', 'removeBranding', true]
   ] as const)('%s plan: %s is %s', (plan, feature, expected) => {
     expect(canAccess(plan, feature)).toBe(expected)
+  })
+
+  it('reads the seat cap of a plan id: one on free, none on a paid plan', () => {
+    expect(getSeatLimit(null)).toBe(1)
+    expect(getSeatLimit('pro-monthly-v1')).toBeNull()
   })
 
   it('reads the limits of a plan id, trial-less variant included', () => {

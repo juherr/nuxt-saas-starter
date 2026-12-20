@@ -74,7 +74,7 @@ To add a feature line: add its id to `PlanFeature` and `PLAN_FEATURES`, add
 
 | Limit | Free | Pro | Pro+ | Enforced by the starter |
 |-------|------|-----|------|-------------------------|
-| `seats` | 1 | no cap (billed per seat) | no cap (billed per seat) | Yes: a free organization has its owner only |
+| `seats` | 1 | no cap (billed per seat) | no cap (billed per seat) | In the UI only: the invite form stops a free organization at its owner; the server does not check it |
 | `removeBranding` | ✗ | ✓ | ✓ | No: a flag for your app |
 | `apiAccess` | ✗ | ✗ | ✓ | No: a flag for your app |
 
@@ -108,14 +108,15 @@ To add a feature line: add its id to `PlanFeature` and `PLAN_FEATURES`, add
 ### Feature Gating
 
 ```ts
-import { canAccess, canAccessFeature, getPlanKeyFromId, getPlanLimits } from '~~/shared/utils/plans'
+import { canAccess, canAccessFeature, getPlanKeyFromId, getSeatLimit } from '~~/shared/utils/plans'
 
 // By tier key
 const hasApi = canAccess(getPlanKeyFromId(subscription.plan), 'apiAccess')
 
 // By plan ID, with legacy overrides
 const hasApiForPlan = canAccessFeature(subscription.plan, 'apiAccess')
-const { seats } = getPlanLimits(subscription.plan) // null = no cap
+// Seats are a quantity, not a flag: null = no cap
+const seatCap = getSeatLimit(subscription.plan)
 ```
 
 ### Plan Lookups
@@ -132,6 +133,8 @@ const { seats } = getPlanLimits(subscription.plan) // null = no cap
 | `getPlanPricing(planId)` | Price and seat price (legacy first, then current) |
 | `isLegacyPlan(planId)` | Whether a plan ID is grandfathered |
 | `getPlanLimits(planId)` | Limits of a plan ID, with legacy overrides |
+| `getSeatLimit(planId)` | Seat cap of a plan ID (`null` = no cap) |
+| `canAccess(planKey, flag)` / `canAccessFeature(planId, flag)` | `removeBranding` or `apiAccess` of a tier / plan ID |
 | `isAtLeastTier(userPlan, requiredTier)` | Compares tier `order` |
 | `resolveUpgradePlanName(tierKey, interval, hasUsedTrial)` | Plan name for `subscription.upgrade` |
 | `PAID_TIERS` / `ALL_PLAN_KEYS` | Paid tiers sorted by `order` / every tier key |

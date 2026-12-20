@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fork-only `leads`, `sms` and `stormMaps`. Plan feature lines are ids (`PlanFeature`) whose labels
   are translated in the four locales (`plans.features.*`), shared by the billing page, the upgrade
   and tier dialogs and `GET /api/public/plans`, which now returns ids instead of English text.
+  `canAccess` and `canAccessFeature` take only the on/off limits; read the seat cap, `null` when
+  uncapped, with the new `getSeatLimit`.
   `docs/PLANS_ARCHITECTURE.md` matches the code
   ([#68](https://github.com/juherr/nuxt-saas-starter/issues/68))
 - The home page screenshots are WebP, about 230 KB instead of 870 KB, and the unused screenshots
@@ -35,8 +37,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `canAccess` returns a paid tier's `null` (no cap) limit instead of the free tier's
-  ([#68](https://github.com/juherr/nuxt-saas-starter/issues/68))
 - The home page Open Graph and Twitter image, `/screenshots/home.webp`, exists
   ([#117](https://github.com/juherr/nuxt-saas-starter/issues/117))
 - The `favicon-96x96.png` icon declared in `nuxt.config.ts` exists

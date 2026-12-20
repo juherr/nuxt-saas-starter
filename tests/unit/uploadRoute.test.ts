@@ -21,7 +21,8 @@ vi.mock('~~/server/services/file/fileService', () => ({
   useFileManagerConfig: () => fileConfig.value
 }))
 vi.mock('~~/server/services/file/rateLimitStores', () => ({
-  defaultRateLimitStore: () => store
+  defaultRateLimitStore: () => store,
+  rateLimitStoreFor: () => store
 }))
 
 beforeAll(() => {

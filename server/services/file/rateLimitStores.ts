@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type { EventHandlerRequest, H3Event } from 'h3'
 import type { RateLimitStore } from './rateLimiter'
 import { sql } from 'drizzle-orm'
 import { useDB } from '~~/server/utils/db'
@@ -44,16 +45,20 @@ export const createPostgresStore = (db: () => Promise<SqlExecutor>): RateLimitSt
       return { allowed: false, currentCount: await readCount(executor, key) }
     }
     // Interval in whole milliseconds, at least 1, as the Redis store's PEXPIRE.
+    // double precision, not integer: a 30-day window exceeds 2^31 ms.
     const ttl = Math.max(1, Math.ceil(ttlMs))
     const { rows } = await executor.execute(sql`
       INSERT INTO upload_rate_limit AS l (key, count, expires_at)
-      VALUES (${key}, ${amount}, now() + ${ttl}::integer * interval '1 millisecond')
+      VALUES (${key}, ${amount}, now() + ${ttl}::double precision * interval '1 millisecond')
       ON CONFLICT (key) DO UPDATE SET
         count = CASE WHEN l.expires_at <= now() THEN excluded.count ELSE l.count + excluded.count END,
         expires_at = CASE WHEN l.expires_at <= now() THEN excluded.expires_at ELSE l.expires_at END
       WHERE (CASE WHEN l.expires_at <= now() THEN 0 ELSE l.count END) + excluded.count <= ${max}::integer
       RETURNING count`)
+    // Housekeeping only: the reservation above has committed, so a failure
+    // here must not refuse the upload it allowed.
     await executor.execute(sql`DELETE FROM upload_rate_limit WHERE expires_at < now() - interval '1 hour'`)
+      .catch((error: unknown) => console.warn('Upload rate limit cleanup failed:', error))
     const [row] = rows
     if (row) {
       return { allowed: true, currentCount: parseCounter(key, String(row.count)) }
@@ -102,25 +107,36 @@ export const createRedisStore = (redis: RedisLike): RateLimitStore => ({
   }
 })
 
+/** Redis when the run environment carries a Redis URL, else `postgres`. */
+const redisOr = (postgres: RateLimitStore): RateLimitStore => {
+  const pick = async () => {
+    const redis = await getRedisClient()
+    return redis ? createRedisStore(redis) : postgres
+  }
+  return {
+    reserve: async (...args) => (await pick()).reserve(...args),
+    read: async key => (await pick()).read(key)
+  }
+}
+
 let defaultStore: RateLimitStore | undefined
 
 /**
  * Process-wide store: Redis when the run environment carries a Redis URL
- * (see `resolveRedisUrl`), otherwise the `upload_rate_limit` table. Both
- * are atomic across instances; hub:kv is not (Workers KV is eventually
- * consistent and has no atomic increment).
+ * (`REDIS_URL`, or a `rediss://` `KV_URL`; see `resolveRedisUrl`),
+ * otherwise the `upload_rate_limit` table. Both are atomic across
+ * instances; hub:kv is not (Workers KV is eventually consistent and has
+ * no atomic increment).
  */
 export const defaultRateLimitStore = (): RateLimitStore => {
-  defaultStore ??= (() => {
-    const postgres = createPostgresStore(useDB)
-    const pick = async () => {
-      const redis = await getRedisClient()
-      return redis ? createRedisStore(redis) : postgres
-    }
-    return {
-      reserve: async (...args) => (await pick()).reserve(...args),
-      read: async key => (await pick()).read(key)
-    }
-  })()
+  defaultStore ??= redisOr(createPostgresStore(useDB))
   return defaultStore
 }
+
+/**
+ * The same choice for one request: the table goes through `useDB(event)`,
+ * which the request's other queries reuse, instead of a new connection per
+ * reservation outside node-server.
+ */
+export const rateLimitStoreFor = (event: H3Event<EventHandlerRequest>): RateLimitStore =>
+  redisOr(createPostgresStore(async () => useDB(event)))

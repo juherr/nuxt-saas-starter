@@ -1,5 +1,5 @@
-import type { SqlExecutor } from '~~/server/services/file/rateLimitStores'
 // SPDX-License-Identifier: MIT
+import type { SqlExecutor } from '~~/server/services/file/rateLimitStores'
 import type { TestDatabase } from './support/postgres'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import pg from 'pg'
@@ -99,6 +99,19 @@ describeWithPostgres('the upload rate limiter against Postgres', () => {
     expect(await expiry()).toBeLessThanOrEqual(first)
   })
 
+  it('accepts a window longer than 2^31 ms (30 days)', async () => {
+    const days30 = 30 * 24 * 60
+    const store = createPostgresStore(async () => executor)
+    const result = await new UploadRateLimiter(days30, 5, store, () => Math.ceil(BUCKET_START / (days30 * 60_000)) * days30 * 60_000)
+      .checkAndIncrement('user-30-days')
+
+    expect(result).toEqual({ allowed: true, currentCount: 1 })
+    const { rows } = await database.client.query<{ days: number }>(
+      `SELECT round(extract(epoch FROM expires_at - now()) / 86400)::int AS days FROM upload_rate_limit`
+    )
+    expect(rows).toEqual([{ days: 30 }])
+  })
+
   it('counts again from zero once a row has expired', async () => {
     await limiter(1).checkAndIncrement('user-expired')
     await database.client.query(`UPDATE upload_rate_limit SET expires_at = now() - interval '1 second'`)
@@ -126,6 +139,18 @@ describe('the upload rate limiter on the Postgres path', () => {
     const limiter = new UploadRateLimiter(WINDOW_MINUTES, 5, createPostgresStore(async () => executor))
 
     await expect(limiter.checkAndIncrement('user-db-down')).rejects.toThrow(RateLimitUnavailableError)
+    vi.restoreAllMocks()
+  })
+
+  it('keeps a reservation when only the cleanup of expired rows fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const execute = vi.fn<SqlExecutor['execute']>()
+      .mockResolvedValueOnce({ rows: [{ count: 1 }] })
+      .mockRejectedValueOnce(new Error('cleanup failed'))
+    const limiter = new UploadRateLimiter(WINDOW_MINUTES, 5, createPostgresStore(async () => ({ execute })))
+
+    await expect(limiter.checkAndIncrement('user-cleanup-fails')).resolves.toEqual({ allowed: true, currentCount: 1 })
+    expect(warn).toHaveBeenCalledWith('Upload rate limit cleanup failed:', expect.any(Error))
     vi.restoreAllMocks()
   })
 

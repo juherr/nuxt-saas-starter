@@ -7,7 +7,8 @@ import { appSchemaStatements, createTestDatabase, describeWithPostgres } from '.
 
 // The database the app's useDB would answer, here the test database.
 const testDb = vi.hoisted(() => ({ current: undefined as unknown }))
-vi.mock('~~/server/utils/db', () => ({ useDB: async () => testDb.current }))
+const useDB = vi.hoisted(() => vi.fn(async (_event?: unknown) => testDb.current))
+vi.mock('~~/server/utils/db', () => ({ useDB }))
 
 describeWithPostgres('the upload rate limiter as the upload route builds it', () => {
   let database: TestDatabase
@@ -46,5 +47,22 @@ describeWithPostgres('the upload rate limiter as the upload route builds it', ()
     expect(results.filter(r => r.allowed)).toHaveLength(5)
     const { rows } = await database.client.query('SELECT key, count FROM upload_rate_limit')
     expect(rows).toEqual([{ key: expect.stringMatching(/^upload_rate_limit:user-default-store:/), count: 5 }])
+  })
+
+  it('counts through the request\'s database with the per-request store', async () => {
+    vi.stubEnv('REDIS_URL', '')
+    vi.stubEnv('KV_URL', '')
+    vi.resetModules()
+    const { UploadRateLimiter } = await import('~~/server/services/file/rateLimiter')
+    const { rateLimitStoreFor } = await import('~~/server/services/file/rateLimitStores')
+    useDB.mockClear()
+    const event = { context: {} } as Parameters<typeof rateLimitStoreFor>[0]
+
+    const results = await Promise.all(
+      Array.from({ length: 20 }, () => new UploadRateLimiter(10, 3, rateLimitStoreFor(event)).checkAndIncrement('user-request-store'))
+    )
+
+    expect(results.filter(r => r.allowed)).toHaveLength(3)
+    expect(useDB).toHaveBeenCalledWith(event)
   })
 })

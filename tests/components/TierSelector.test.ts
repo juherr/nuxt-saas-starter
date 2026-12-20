@@ -17,4 +17,14 @@ describe('billing tier selector', () => {
     expect(downgrade?.exists()).toBe(true)
     expect(downgrade?.props('color')).toBe('neutral')
   })
+
+  it('shows each tier feature through its translated label', async () => {
+    const wrapper = await mountSuspended(TierSelector, {
+      props: { currentTierKey: 'pro', currentInterval: 'month' }
+    })
+
+    expect(wrapper.text()).toContain('Priority support')
+    expect(wrapper.text()).toContain('API access')
+    expect(wrapper.text()).not.toContain('plans.features.')
+  })
 })

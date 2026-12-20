@@ -8,7 +8,7 @@ import type { PlanInterval } from '~~/shared/utils/plans'
  * Usage: <MembersInviteForm :can-manage="canManageMembers" :is-pro="isPro" />
  */
 import { hasOrgRole } from '~~/shared/utils/permissions'
-import { getPlanPricing, getTierForInterval, resolveUpgradePlanName } from '~~/shared/utils/plans'
+import { FREE_LIMITS, getPlanPricing, getTierForInterval, resolveUpgradePlanName } from '~~/shared/utils/plans'
 
 const { canManage, isPro } = defineProps<{
   canManage?: boolean
@@ -95,7 +95,7 @@ async function inviteMember() {
     const pendingInvitesCount = activeOrg.value.data.invitations.filter((i: any) => i.status === 'pending').length
     const totalCount = currentMemberCount + pendingInvitesCount
 
-    if (!hasPro && totalCount >= 1) {
+    if (!hasPro && FREE_LIMITS.seats !== null && totalCount >= FREE_LIMITS.seats) {
       // Only owners can upgrade
       if (!isOwner.value) {
         showContactOwnerModal.value = true

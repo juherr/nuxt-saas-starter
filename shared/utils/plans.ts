@@ -22,12 +22,38 @@ export interface PlanVariant {
   seatPrice: number
 }
 
+/**
+ * What a plan allows. The starter enforces only the free tier's `seats` (the
+ * invite form of app/components/members/InviteForm.vue); paid seats are the
+ * ones bought on the subscription. `removeBranding` and `apiAccess` are flags
+ * for the app built on it to check with `canAccess`/`canAccessFeature`.
+ */
 export interface FeatureLimits {
-  leads: number | null // null = unlimited
-  sms: boolean
-  stormMaps: boolean
+  seats: number | null // null = no cap, each extra seat is billed
   removeBranding: boolean
   apiAccess: boolean
+}
+
+/**
+ * Feature lines shown on the pricing and billing pages. Each label is the
+ * i18n message `planFeatureMessageKey(feature)` (app/i18n/global.json).
+ */
+export const PLAN_FEATURES = [
+  'singleSeat',
+  'basicFeatures',
+  'communitySupport',
+  'teamSeats',
+  'removeBranding',
+  'everythingInPro',
+  'apiAccess',
+  'prioritySupport'
+] as const
+
+export type PlanFeature = typeof PLAN_FEATURES[number]
+
+/** The i18n message key of a feature line's label. */
+export function planFeatureMessageKey(feature: PlanFeature): `plans.features.${PlanFeature}` {
+  return `plans.features.${feature}`
 }
 
 export interface PlanTier {
@@ -37,7 +63,7 @@ export interface PlanTier {
   monthly: PlanVariant
   yearly: PlanVariant
   trialDays: number
-  features: string[]
+  features: PlanFeature[]
   limits: FeatureLimits
 }
 
@@ -63,17 +89,9 @@ export const PLAN_TIERS: Record<Exclude<PlanKey, 'free'>, PlanTier> = {
       seatPrice: 79.99
     },
     trialDays: 14,
-    features: [
-      'Full CRM Access & Rich Data',
-      'In-app Estimate Runner',
-      'Standalone Usage (No WP needed)',
-      'Unlimited Team Members',
-      'Priority Support'
-    ],
+    features: ['teamSeats', 'removeBranding', 'prioritySupport'],
     limits: {
-      leads: null,
-      sms: false,
-      stormMaps: false,
+      seats: null,
       removeBranding: true,
       apiAccess: false
     }
@@ -95,17 +113,9 @@ export const PLAN_TIERS: Record<Exclude<PlanKey, 'free'>, PlanTier> = {
       seatPrice: 120.00
     },
     trialDays: 14,
-    features: [
-      'Everything in Pro',
-      'SMS Notifications',
-      'Storm Maps',
-      'API Access',
-      'Priority Support'
-    ],
+    features: ['everythingInPro', 'apiAccess', 'prioritySupport'],
     limits: {
-      leads: null,
-      sms: true,
-      stormMaps: true,
+      seats: null,
       removeBranding: true,
       apiAccess: true
     }
@@ -114,12 +124,12 @@ export const PLAN_TIERS: Record<Exclude<PlanKey, 'free'>, PlanTier> = {
 
 // Free tier limits (not in PLAN_TIERS since it's not purchasable)
 export const FREE_LIMITS: FeatureLimits = {
-  leads: 5,
-  sms: false,
-  stormMaps: false,
+  seats: 1,
   removeBranding: false,
   apiAccess: false
 }
+
+export const FREE_FEATURES: readonly PlanFeature[] = ['singleSeat', 'basicFeatures', 'communitySupport']
 
 // =============================================================================
 // LEGACY PLAN VERSIONS
@@ -298,7 +308,8 @@ export function canAccess(planKey: PlanKey, feature: keyof FeatureLimits): boole
     return FREE_LIMITS[feature]
   }
   const tier = PLAN_TIERS[planKey as Exclude<PlanKey, 'free'>]
-  return tier?.limits[feature] ?? FREE_LIMITS[feature]
+  // `null` is a value (no cap), so only a missing tier falls back to free.
+  return tier ? tier.limits[feature] : FREE_LIMITS[feature]
 }
 
 /**

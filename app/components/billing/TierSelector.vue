@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <script setup lang="ts">
 import type { PlanInterval, PlanKey } from '~~/shared/utils/plans'
-import { getTierForInterval, PAID_TIERS, PLAN_TIERS } from '~~/shared/utils/plans'
+import { getTierForInterval, PAID_TIERS, PLAN_TIERS, planFeatureMessageKey } from '~~/shared/utils/plans'
 
 const props = defineProps<{
   currentTierKey: PlanKey
@@ -12,6 +12,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'select', tierKey: Exclude<PlanKey, 'free'>, interval: PlanInterval): void
 }>()
+
+const { t } = useI18n()
 
 // Each tier has its own interval selection
 const tierIntervals = ref<Record<string, PlanInterval>>({
@@ -194,7 +196,7 @@ function getYearlySavings(tierKey: Exclude<PlanKey, 'free'>) {
                 name="i-lucide-check"
                 class="w-4 h-4 text-green-500 shrink-0"
               />
-              <span>{{ feature }}</span>
+              <span>{{ t(planFeatureMessageKey(feature)) }}</span>
             </li>
           </ul>
 

@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 <script setup lang="ts">
 import type { ButtonProps } from '@nuxt/ui'
-import type { PlanInterval, PlanKey } from '~~/shared/utils/plans'
-import { getPlanKeyFromId, getPlanPricing, getTierForInterval, PLAN_TIERS, resolveUpgradePlanName } from '~~/shared/utils/plans'
+import type { PlanFeature, PlanInterval, PlanKey } from '~~/shared/utils/plans'
+import { FREE_FEATURES, getPlanKeyFromId, getPlanPricing, getTierForInterval, PLAN_TIERS, planFeatureMessageKey, resolveUpgradePlanName } from '~~/shared/utils/plans'
 
 definePageMeta({
   layout: 'dashboard'
@@ -12,6 +12,7 @@ const { useActiveOrganization, subscription: stripeSubscription, client, refresh
 const activeOrg = useActiveOrganization()
 const router = useRouter()
 const toast = useToast()
+const { t } = useI18n()
 const loading = ref(false)
 const billingInterval = ref<'month' | 'year'>('month')
 const route = useRoute()
@@ -170,9 +171,9 @@ const singleTier = computed(() => {
 })
 
 // Get current plan features from PLAN_TIERS
-const currentPlanFeatures = computed<string[]>(() => {
+const currentPlanFeatures = computed<readonly PlanFeature[]>(() => {
   if (currentTierKey.value === 'free') {
-    return ['Up to 5 leads', 'Basic features']
+    return FREE_FEATURES
   }
   const tier = PLAN_TIERS[currentTierKey.value as Exclude<PlanKey, 'free'>]
   return tier?.features || []
@@ -1031,7 +1032,7 @@ async function confirmPlanChange() {
                 name="i-lucide-check"
                 class="w-4 h-4 text-green-500 mt-0.5 shrink-0"
               />
-              <span>{{ feature }}</span>
+              <span>{{ t(planFeatureMessageKey(feature)) }}</span>
             </div>
           </div>
         </div>
@@ -1198,7 +1199,7 @@ async function confirmPlanChange() {
                         class="w-3 h-3 text-primary"
                       />
                     </div>
-                    <span>{{ feature }}</span>
+                    <span>{{ t(planFeatureMessageKey(feature)) }}</span>
                   </li>
                 </ul>
               </div>
@@ -1291,7 +1292,7 @@ async function confirmPlanChange() {
                         class="w-3 h-3 text-primary"
                       />
                     </div>
-                    <span>{{ feature }}</span>
+                    <span>{{ t(planFeatureMessageKey(feature)) }}</span>
                   </li>
                 </ul>
               </div>

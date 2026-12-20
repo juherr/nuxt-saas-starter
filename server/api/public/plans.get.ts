@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: MIT
-import { FREE_LIMITS, PLAN_TIERS } from '~~/shared/utils/plans'
+import { FREE_FEATURES, FREE_LIMITS, PLAN_TIERS } from '~~/shared/utils/plans'
 
 /**
  * Public API endpoint for fetching plan information
  * No authentication required - for marketing site
  *
  * GET /api/public/plans
+ *
+ * `features` are feature ids (`PlanFeature`); a client shows each as the
+ * i18n message `plans.features.<id>` (app/i18n/global.json).
  */
 export default defineEventHandler(async (event) => {
   // Set cache headers for CDN/browser caching (1 hour)
@@ -45,11 +48,7 @@ export default defineEventHandler(async (event) => {
     freeTier: {
       name: 'Free',
       limits: FREE_LIMITS,
-      features: [
-        'Up to 5 leads',
-        'Basic features',
-        'WordPress plugin'
-      ]
+      features: FREE_FEATURES
     },
     // Metadata for the marketing site
     meta: {

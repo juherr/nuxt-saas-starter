@@ -35,7 +35,8 @@
             "title": "Modern Stack",
             "description": "Nuxt 4, Vue 3, TypeScript, PostgreSQL, Drizzle ORM, and Cloudflare (Hyperdrive, R2, Workers) for edge deployment."
           }
-        }
+        },
+        "description": "The parts every SaaS needs, already built and tested, so you can spend your time on what makes your product different."
       },
       "screenshots": {
         "title": "Screenshots",
@@ -44,6 +45,55 @@
         "pricing": "Pricing Plans",
         "subscription": "Subscription Management",
         "signin": "Sign In"
+      },
+      "hero": {
+        "titleLead": "Launch your SaaS",
+        "titleHighlight": "in days, not months",
+        "description": "Authentication, teams, seat-based Stripe billing, transactional emails and an admin panel, wired together on Nuxt 4 and ready to deploy on Node or Cloudflare."
+      },
+      "sections": {
+        "billing": {
+          "title": "Billing that grows with each team",
+          "description": "Stripe subscriptions are tied to organizations and priced per seat. Plans live in one file and the server decides every checkout.",
+          "alt": "Seat change preview with prorated amount",
+          "features": {
+            "seats": {
+              "title": "Seat-based plans",
+              "description": "Monthly and yearly prices per seat, with the seat cap enforced on the server."
+            },
+            "proration": {
+              "title": "Proration previews",
+              "description": "Members see what a seat or plan change costs before they confirm it."
+            },
+            "dunning": {
+              "title": "Failed payment handling",
+              "description": "A grace period, reminder emails and invoice history with PDF downloads."
+            }
+          }
+        },
+        "operate": {
+          "title": "Built to run in production",
+          "description": "Support your users and keep an eye on the system from the admin panel, then deploy where it suits you.",
+          "alt": "Admin panel impersonating a user",
+          "features": {
+            "impersonation": {
+              "title": "User impersonation",
+              "description": "See exactly what a user sees, then return to your own session in one click."
+            },
+            "audit": {
+              "title": "Audit log and bans",
+              "description": "Sign-ins and sensitive actions are recorded, and abusive accounts can be banned."
+            },
+            "deploy": {
+              "title": "Node or Cloudflare",
+              "description": "One codebase builds for a Node server or for Cloudflare Workers, with Postgres and Redis or KV."
+            }
+          }
+        }
+      },
+      "cta": {
+        "title": "Ready to build your SaaS?",
+        "description": "Create an account to try the starter, or clone the repository and make it yours."
       }
     }
   },
@@ -83,7 +133,8 @@
             "title": "现代技术栈",
             "description": "Nuxt 4、Vue 3、TypeScript、PostgreSQL、Drizzle ORM，以及用于边缘部署的 Cloudflare（Hyperdrive、R2、Workers）。"
           }
-        }
+        },
+        "description": "每个 SaaS 都需要的功能均已构建并测试，让您把时间花在产品的独特之处上。"
       },
       "screenshots": {
         "title": "截图",
@@ -92,6 +143,55 @@
         "pricing": "价格方案",
         "subscription": "订阅管理",
         "signin": "登录"
+      },
+      "hero": {
+        "titleLead": "推出您的 SaaS，",
+        "titleHighlight": "只需几天而非几个月",
+        "description": "身份验证、团队、按席位计费的 Stripe 订阅、事务邮件和管理后台，已在 Nuxt 4 上整合完毕，可部署到 Node 或 Cloudflare。"
+      },
+      "sections": {
+        "billing": {
+          "title": "随团队增长的计费",
+          "description": "Stripe 订阅与组织绑定并按席位计费。套餐集中在一个文件中定义，每次结账都由服务器决定。",
+          "alt": "带按比例金额的席位变更预览",
+          "features": {
+            "seats": {
+              "title": "按席位的套餐",
+              "description": "按席位的月付和年付价格，席位上限由服务器强制执行。"
+            },
+            "proration": {
+              "title": "按比例预览",
+              "description": "成员在确认之前即可看到席位或套餐变更的费用。"
+            },
+            "dunning": {
+              "title": "付款失败处理",
+              "description": "宽限期、提醒邮件，以及可下载 PDF 的发票历史。"
+            }
+          }
+        },
+        "operate": {
+          "title": "为生产环境而构建",
+          "description": "在管理后台为用户提供支持并监控系统，然后部署到适合您的平台。",
+          "alt": "正在模拟用户的管理后台",
+          "features": {
+            "impersonation": {
+              "title": "模拟用户",
+              "description": "查看用户所见的界面，一键返回您自己的会话。"
+            },
+            "audit": {
+              "title": "审计日志与封禁",
+              "description": "记录登录和敏感操作，并可封禁滥用的账户。"
+            },
+            "deploy": {
+              "title": "Node 或 Cloudflare",
+              "description": "同一套代码可构建为 Node 服务器或 Cloudflare Workers，搭配 Postgres 与 Redis 或 KV。"
+            }
+          }
+        }
+      },
+      "cta": {
+        "title": "准备好构建您的 SaaS 了吗？",
+        "description": "创建账户试用该入门模板，或克隆仓库并按需定制。"
       }
     }
   },
@@ -131,7 +231,8 @@
             "title": "モダン技術スタック",
             "description": "Nuxt 4、Vue 3、TypeScript、PostgreSQL、Drizzle ORM、そしてエッジデプロイ用の Cloudflare（Hyperdrive、R2、Workers）。"
           }
-        }
+        },
+        "description": "どの SaaS にも必要な機能は構築・テスト済み。プロダクトならではの部分に時間を使えます。"
       },
       "screenshots": {
         "title": "スクリーンショット",
@@ -140,6 +241,55 @@
         "pricing": "価格プラン",
         "subscription": "サブスクリプション管理",
         "signin": "ログイン"
+      },
+      "hero": {
+        "titleLead": "SaaS の立ち上げを",
+        "titleHighlight": "数か月ではなく数日で",
+        "description": "認証、チーム、シート課金の Stripe、トランザクションメール、管理画面を Nuxt 4 上で統合済み。Node でも Cloudflare でもすぐにデプロイできます。"
+      },
+      "sections": {
+        "billing": {
+          "title": "チームとともに成長する課金",
+          "description": "Stripe のサブスクリプションは組織に紐づき、シート単位で課金されます。プランは 1 つのファイルで定義し、決済はすべてサーバーが判断します。",
+          "alt": "日割り金額付きのシート変更プレビュー",
+          "features": {
+            "seats": {
+              "title": "シート単位のプラン",
+              "description": "シートごとの月額・年額料金。シート上限はサーバー側で適用されます。"
+            },
+            "proration": {
+              "title": "日割りプレビュー",
+              "description": "シートやプランの変更にかかる費用を、確定前に確認できます。"
+            },
+            "dunning": {
+              "title": "支払い失敗への対応",
+              "description": "猶予期間、リマインダーメール、PDF でダウンロードできる請求書履歴。"
+            }
+          }
+        },
+        "operate": {
+          "title": "本番運用を前提に設計",
+          "description": "管理画面からユーザーをサポートし、システムを見守り、好きな環境にデプロイできます。",
+          "alt": "ユーザーになりすまし中の管理画面",
+          "features": {
+            "impersonation": {
+              "title": "ユーザーのなりすまし",
+              "description": "ユーザーと同じ画面を確認し、ワンクリックで自分のセッションに戻れます。"
+            },
+            "audit": {
+              "title": "監査ログと利用停止",
+              "description": "サインインと重要な操作を記録し、不正なアカウントを停止できます。"
+            },
+            "deploy": {
+              "title": "Node または Cloudflare",
+              "description": "1 つのコードベースで Node サーバーにも Cloudflare Workers にもビルドでき、Postgres と Redis または KV を使えます。"
+            }
+          }
+        }
+      },
+      "cta": {
+        "title": "SaaS を作る準備はできましたか？",
+        "description": "アカウントを作成してスターターを試すか、リポジトリをクローンして自分のものにしましょう。"
       }
     }
   },
@@ -179,7 +329,8 @@
             "title": "Stack technologique moderne",
             "description": "Nuxt 4, Vue 3, TypeScript, PostgreSQL, Drizzle ORM et Cloudflare (Hyperdrive, R2, Workers) pour un déploiement en périphérie."
           }
-        }
+        },
+        "description": "Les briques dont tout SaaS a besoin, déjà construites et testées, pour consacrer votre temps à ce qui distingue votre produit."
       },
       "screenshots": {
         "title": "Captures d'écran",
@@ -188,6 +339,55 @@
         "pricing": "Plans tarifaires",
         "subscription": "Gestion des abonnements",
         "signin": "Connexion"
+      },
+      "hero": {
+        "titleLead": "Lancez votre SaaS",
+        "titleHighlight": "en jours, pas en mois",
+        "description": "Authentification, équipes, facturation Stripe par siège, e-mails transactionnels et panneau d’administration, assemblés sur Nuxt 4 et prêts à déployer sur Node ou Cloudflare."
+      },
+      "sections": {
+        "billing": {
+          "title": "Une facturation qui suit chaque équipe",
+          "description": "Les abonnements Stripe sont liés aux organisations et facturés par siège. Les offres tiennent dans un seul fichier et le serveur décide de chaque paiement.",
+          "alt": "Aperçu d’un changement de sièges avec le montant au prorata",
+          "features": {
+            "seats": {
+              "title": "Offres par siège",
+              "description": "Prix mensuels et annuels par siège, avec la limite de sièges appliquée côté serveur."
+            },
+            "proration": {
+              "title": "Aperçu du prorata",
+              "description": "Les membres voient le coût d’un changement de sièges ou d’offre avant de le confirmer."
+            },
+            "dunning": {
+              "title": "Gestion des échecs de paiement",
+              "description": "Un délai de grâce, des e-mails de relance et l’historique des factures en PDF."
+            }
+          }
+        },
+        "operate": {
+          "title": "Conçu pour la production",
+          "description": "Aidez vos utilisateurs et surveillez le système depuis le panneau d’administration, puis déployez où vous voulez.",
+          "alt": "Panneau d’administration en usurpation d’un utilisateur",
+          "features": {
+            "impersonation": {
+              "title": "Usurpation d’identité",
+              "description": "Voyez exactement ce que voit un utilisateur, puis revenez à votre session en un clic."
+            },
+            "audit": {
+              "title": "Journal d’audit et bannissements",
+              "description": "Les connexions et les actions sensibles sont enregistrées, et les comptes abusifs peuvent être bannis."
+            },
+            "deploy": {
+              "title": "Node ou Cloudflare",
+              "description": "Une seule base de code pour un serveur Node ou pour Cloudflare Workers, avec Postgres et Redis ou KV."
+            }
+          }
+        }
+      },
+      "cta": {
+        "title": "Prêt à construire votre SaaS ?",
+        "description": "Créez un compte pour essayer le starter, ou clonez le dépôt et adaptez-le."
       }
     }
   }

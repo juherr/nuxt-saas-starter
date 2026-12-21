@@ -50,7 +50,9 @@ SPDX-License-Identifier = "MIT"
 [[annotations]]
 path = [
   "app/layouts/components/AppHeader.vue",
-  "app/layouts/components/AppFooter.vue"
+  "app/layouts/components/AppFooter.vue",
+  "app/pages/index.vue",
+  "app/components/HeroBackground.vue"
 ]
 precedence = "override"
 SPDX-FileCopyrightText = [

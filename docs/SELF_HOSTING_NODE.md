@@ -251,6 +251,12 @@ values are only read at build time. Making every setting configurable at runtime
 [#10](https://github.com/HouseOfBetterAuth/nuxt-better-auth-saas/issues/10); this section will
 be updated once it lands.
 
+The home and pricing pages, in every locale, are prerendered at build with their Open Graph images.
+Their HTML carries the public settings of the build (`NUXT_APP_URL`, `NUXT_APP_NAME` and every
+`NUXT_PUBLIC_*` value, such as `NUXT_PUBLIC_DEMO_MODE` or the Sentry DSN), and a visitor who lands
+there keeps them on the pages opened next. A `NUXT_PUBLIC_*` value given only when the server starts
+is therefore ignored there: set the public settings at build time.
+
 Resend and Stripe are optional: the server starts without `NUXT_RESEND_API_KEY` and without
 `NUXT_STRIPE_SECRET_KEY`. Their clients are only created when a key is set (see
 [Supported configurations](#supported-configurations) for what is disabled without them).

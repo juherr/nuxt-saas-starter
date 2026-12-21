@@ -28,7 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The home and pricing pages are prerendered in every locale, each with its own Open Graph image
   (app name, page title and description) drawn at build time: the server never renders one. Set
   `NUXT_APP_URL` at build so the image URLs are absolute; a build with network access fetches Noto
-  Sans JP and SC from Google Fonts for the Japanese and Chinese images. `@nuxt/ui` moves to 4.13
+  Sans JP and SC from Google Fonts for the Japanese and Chinese images. Those pages keep the public
+  settings of the build: a `NUXT_PUBLIC_*` value given only when the server starts is ignored there,
+  so set them at build (`docs/SELF_HOSTING_NODE.md`). `@nuxt/ui` moves to 4.13
   ([#227](https://github.com/juherr/nuxt-saas-starter/issues/227))
 
 ## [0.4.0] - 2026-12-20

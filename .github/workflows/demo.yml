@@ -107,10 +107,15 @@ jobs:
       # the build apply migrations and freeze the URL into .output, the
       # second one selects the ioredis KV driver, which does not run on
       # Workers.
+      # Home and pricing are prerendered: their HTML keeps the public
+      # settings of the build, so demo mode and the URL are set here too,
+      # not only in the worker's vars.
       - name: Build
         run: pnpm build
         env:
           NUXT_NITRO_PRESET: cloudflare-module
+          NUXT_APP_URL: ${{ vars.DEMO_BASE_URL }}
+          NUXT_PUBLIC_DEMO_MODE: 'true'
       - name: Deploy
         run: pnpm exec wrangler deploy
         env:

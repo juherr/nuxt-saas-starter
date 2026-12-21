@@ -8,39 +8,61 @@
       "savePercent": "Save {percent}%",
       "popular": "Popular",
       "checkoutError": "Could not start the checkout. Please try again.",
+      "perMonth": "/month",
+      "perYear": "/year",
+      "seatPrice": "{seats} seat included, then {price} per extra seat",
+      "trial": "{days}-day free trial",
       "free": {
         "name": "Free",
-        "description": "Perfect for getting started",
         "price": "Free",
-        "period": "forever",
-        "feature1": "Basic features",
-        "feature2": "Community support"
+        "period": "forever"
       },
-      "pro": {
-        "name": "Pro",
-        "description": "For growing businesses",
-        "price": "${price}",
-        "period": "per month",
-        "yearPeriod": "per year",
-        "feature1": "All features",
-        "feature2": "Priority support"
+      "plans": {
+        "free": {
+          "description": "To try the product on your own."
+        },
+        "pro": {
+          "description": "For teams that need to work together."
+        },
+        "business": {
+          "description": "For teams that integrate through the API."
+        }
       },
       "enterprise": {
-        "name": "Enterprise",
-        "description": "For large organizations",
-        "price": "Custom",
-        "period": "contact us",
-        "feature1": "Everything in Pro",
-        "feature2": "Dedicated support",
-        "feature3": "Custom deployment"
-      },
-      "features": {
-        "title": "Features included:"
+        "title": "Need more?",
+        "description": "Custom seats, invoicing or deployment: tell us what you need."
       },
       "cta": {
         "free": "Get Started",
-        "pro": "Start Pro Trial",
+        "trial": "Start {plan} trial",
+        "subscribe": "Subscribe to {plan}",
         "enterprise": "Contact Sales"
+      },
+      "faq": {
+        "title": "Frequently asked questions",
+        "description": "Everything about plans and billing. Can’t find your answer? Contact us.",
+        "items": {
+          "trial": {
+            "question": "How does the free trial work?",
+            "answer": "The first organization you create can try a paid plan for free during the trial period shown on the plan. You can cancel before it ends and you won’t be charged."
+          },
+          "seats": {
+            "question": "How are seats billed?",
+            "answer": "Each plan includes one seat. Every extra member of the organization is billed at the seat price of the plan, monthly or yearly."
+          },
+          "switch": {
+            "question": "Can I switch plans or add seats later?",
+            "answer": "Yes. You see the prorated amount before you confirm, and the difference is charged or credited on your next invoice."
+          },
+          "cancel": {
+            "question": "How do I cancel my subscription?",
+            "answer": "From the billing page of your organization. The plan stays active until the end of the period you paid for."
+          },
+          "security": {
+            "question": "Who handles my payment details?",
+            "answer": "Payments go through Stripe. Card details are entered on Stripe’s checkout page and never reach our servers."
+          }
+        }
       }
     }
   },
@@ -53,39 +75,61 @@
       "savePercent": "节省 {percent}%",
       "popular": "热门",
       "checkoutError": "无法开始结账，请重试。",
+      "perMonth": "/月",
+      "perYear": "/年",
+      "seatPrice": "含 {seats} 个席位，每增加一个席位 {price}",
+      "trial": "{days} 天免费试用",
       "free": {
         "name": "免费版",
-        "description": "完美的入门选择",
         "price": "免费",
-        "period": "永久",
-        "feature1": "基础功能",
-        "feature2": "社区支持"
+        "period": "永久"
       },
-      "pro": {
-        "name": "专业版",
-        "description": "适合成长中的企业",
-        "price": "${price}",
-        "period": "每月",
-        "yearPeriod": "每年",
-        "feature1": "所有功能",
-        "feature2": "优先支持"
+      "plans": {
+        "free": {
+          "description": "适合个人试用产品。"
+        },
+        "pro": {
+          "description": "适合需要协作的团队。"
+        },
+        "business": {
+          "description": "适合通过 API 集成的团队。"
+        }
       },
       "enterprise": {
-        "name": "企业版",
-        "description": "适合大型组织",
-        "price": "定制",
-        "period": "联系我们",
-        "feature1": "包含专业版所有功能",
-        "feature2": "专属支持",
-        "feature3": "自定义部署"
-      },
-      "features": {
-        "title": "包含功能："
+        "title": "需要更多？",
+        "description": "定制席位、开票或部署：告诉我们您的需求。"
       },
       "cta": {
         "free": "立即开始",
-        "pro": "开始专业版试用",
+        "trial": "开始 {plan} 试用",
+        "subscribe": "订阅 {plan}",
         "enterprise": "联系销售"
+      },
+      "faq": {
+        "title": "常见问题",
+        "description": "关于套餐和计费的一切。找不到答案？请联系我们。",
+        "items": {
+          "trial": {
+            "question": "免费试用如何运作？",
+            "answer": "您创建的第一个组织可以在套餐所示的试用期内免费试用付费套餐。在试用结束前取消即不会扣费。"
+          },
+          "seats": {
+            "question": "席位如何计费？",
+            "answer": "每个套餐包含一个席位。组织每增加一名成员，按套餐的席位价格按月或按年计费。"
+          },
+          "switch": {
+            "question": "以后可以更换套餐或增加席位吗？",
+            "answer": "可以。确认前会显示按比例计算的金额，差额将在下一张发票中收取或抵扣。"
+          },
+          "cancel": {
+            "question": "如何取消订阅？",
+            "answer": "在组织的计费页面中取消。套餐将保持有效，直到已付费周期结束。"
+          },
+          "security": {
+            "question": "谁来处理我的支付信息？",
+            "answer": "付款通过 Stripe 处理。卡信息在 Stripe 的结账页面输入，绝不会到达我们的服务器。"
+          }
+        }
       }
     }
   },
@@ -98,39 +142,61 @@
       "savePercent": "{percent}%お得",
       "popular": "人気",
       "checkoutError": "チェックアウトを開始できませんでした。もう一度お試しください。",
+      "perMonth": "/月",
+      "perYear": "/年",
+      "seatPrice": "{seats} シート込み、追加シートは 1 つにつき {price}",
+      "trial": "{days} 日間の無料トライアル",
       "free": {
         "name": "無料プラン",
-        "description": "始めるのに最適",
         "price": "無料",
-        "period": "永久",
-        "feature1": "基本機能",
-        "feature2": "コミュニティサポート"
+        "period": "永久"
       },
-      "pro": {
-        "name": "プロプラン",
-        "description": "成長中の企業向け",
-        "price": "${price}",
-        "period": "月額",
-        "yearPeriod": "年額",
-        "feature1": "全機能",
-        "feature2": "優先サポート"
+      "plans": {
+        "free": {
+          "description": "ひとりで製品を試すために。"
+        },
+        "pro": {
+          "description": "チームで協力して使うために。"
+        },
+        "business": {
+          "description": "API で連携するチームのために。"
+        }
       },
       "enterprise": {
-        "name": "エンタープライズ",
-        "description": "大規模組織向け",
-        "price": "カスタム",
-        "period": "お問い合わせ",
-        "feature1": "プロプランの全機能",
-        "feature2": "専任サポート",
-        "feature3": "カスタム導入"
-      },
-      "features": {
-        "title": "含まれる機能："
+        "title": "さらに必要ですか？",
+        "description": "シート数、請求方法、デプロイのカスタマイズなど、ご要望をお聞かせください。"
       },
       "cta": {
         "free": "今すぐ始める",
-        "pro": "プロ版を試す",
+        "trial": "{plan} のトライアルを開始",
+        "subscribe": "{plan} に登録",
         "enterprise": "営業に問い合わせ"
+      },
+      "faq": {
+        "title": "よくある質問",
+        "description": "プランと請求に関するすべて。答えが見つからない場合はお問い合わせください。",
+        "items": {
+          "trial": {
+            "question": "無料トライアルの仕組みは？",
+            "answer": "最初に作成した組織は、プランに表示された期間、有料プランを無料で試せます。終了前にキャンセルすれば請求されません。"
+          },
+          "seats": {
+            "question": "シートはどのように請求されますか？",
+            "answer": "各プランには 1 シートが含まれます。組織の追加メンバーごとに、プランのシート料金が月額または年額で請求されます。"
+          },
+          "switch": {
+            "question": "後からプランを変更したりシートを追加したりできますか？",
+            "answer": "はい。確定前に日割り金額が表示され、差額は次回の請求書で請求または返金されます。"
+          },
+          "cancel": {
+            "question": "サブスクリプションを解約するには？",
+            "answer": "組織の請求ページから解約できます。プランは支払い済み期間の終了まで有効です。"
+          },
+          "security": {
+            "question": "支払い情報は誰が扱いますか？",
+            "answer": "支払いは Stripe を通じて行われます。カード情報は Stripe の決済ページで入力され、当社のサーバーには届きません。"
+          }
+        }
       }
     }
   },
@@ -143,39 +209,61 @@
       "savePercent": "Économisez {percent}%",
       "popular": "Populaire",
       "checkoutError": "Impossible de lancer le paiement. Veuillez réessayer.",
+      "perMonth": "/mois",
+      "perYear": "/an",
+      "seatPrice": "{seats} siège inclus, puis {price} par siège supplémentaire",
+      "trial": "Essai gratuit de {days} jours",
       "free": {
         "name": "Gratuit",
-        "description": "Parfait pour commencer",
         "price": "Gratuit",
-        "period": "pour toujours",
-        "feature1": "Fonctionnalités de base",
-        "feature2": "Support communautaire"
+        "period": "pour toujours"
       },
-      "pro": {
-        "name": "Pro",
-        "description": "Pour les entreprises en croissance",
-        "price": "${price}",
-        "period": "par mois",
-        "yearPeriod": "par an",
-        "feature1": "Toutes les fonctionnalités",
-        "feature2": "Support prioritaire"
+      "plans": {
+        "free": {
+          "description": "Pour essayer le produit seul."
+        },
+        "pro": {
+          "description": "Pour les équipes qui travaillent ensemble."
+        },
+        "business": {
+          "description": "Pour les équipes qui s’intègrent par l’API."
+        }
       },
       "enterprise": {
-        "name": "Entreprise",
-        "description": "Pour les grandes organisations",
-        "price": "Sur mesure",
-        "period": "contactez-nous",
-        "feature1": "Tout ce qui est inclus dans Pro",
-        "feature2": "Support dédié",
-        "feature3": "Déploiement personnalisé"
-      },
-      "features": {
-        "title": "Fonctionnalités incluses :"
+        "title": "Besoin de plus ?",
+        "description": "Sièges, facturation ou déploiement sur mesure : dites-nous ce qu’il vous faut."
       },
       "cta": {
         "free": "Commencer",
-        "pro": "Essayer Pro",
+        "trial": "Essayer {plan}",
+        "subscribe": "S’abonner à {plan}",
         "enterprise": "Contacter les ventes"
+      },
+      "faq": {
+        "title": "Questions fréquentes",
+        "description": "Tout sur les offres et la facturation. Vous ne trouvez pas la réponse ? Contactez-nous.",
+        "items": {
+          "trial": {
+            "question": "Comment fonctionne l’essai gratuit ?",
+            "answer": "La première organisation que vous créez peut essayer une offre payante gratuitement pendant la durée indiquée sur l’offre. Vous pouvez annuler avant la fin sans être débité."
+          },
+          "seats": {
+            "question": "Comment les sièges sont-ils facturés ?",
+            "answer": "Chaque offre inclut un siège. Chaque membre supplémentaire de l’organisation est facturé au prix par siège de l’offre, au mois ou à l’année."
+          },
+          "switch": {
+            "question": "Puis-je changer d’offre ou ajouter des sièges plus tard ?",
+            "answer": "Oui. Vous voyez le montant au prorata avant de confirmer, et la différence est facturée ou créditée sur votre prochaine facture."
+          },
+          "cancel": {
+            "question": "Comment résilier mon abonnement ?",
+            "answer": "Depuis la page de facturation de votre organisation. L’offre reste active jusqu’à la fin de la période payée."
+          },
+          "security": {
+            "question": "Qui gère mes informations de paiement ?",
+            "answer": "Les paiements passent par Stripe. Les données de carte sont saisies sur la page de paiement de Stripe et n’atteignent jamais nos serveurs."
+          }
+        }
       }
     }
   }

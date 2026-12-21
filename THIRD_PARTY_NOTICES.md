@@ -16,6 +16,8 @@ upstream copyright for it.
   - `app/pages/index.vue`, from `app/pages/index.vue` (copy from `content/0.index.yml`, rewritten in
     `app/pages/index.json`)
   - `app/components/HeroBackground.vue`, from `app/components/HeroBackground.vue`
+  - `app/pages/pricing/index.vue`: layout only, from `app/pages/pricing.vue` (plans come from
+    `PLAN_TIERS`)
 
 To take a later upstream change, diff the upstream files between the SHA above and the new one,
 apply what fits by hand, then update the SHA here and in each copied file's header.

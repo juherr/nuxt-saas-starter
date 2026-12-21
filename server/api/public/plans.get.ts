@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: MIT
-import { FREE_FEATURES, FREE_LIMITS, PLAN_TIERS } from '~~/shared/utils/plans'
+import { buildPublicPlans } from '~~/shared/utils/publicPlans'
 
 /**
  * Public API endpoint for fetching plan information
  * No authentication required - for marketing site
  *
  * GET /api/public/plans
- *
- * `features` are feature ids (`PlanFeature`); a client shows each as the
- * i18n message `plans.features.<id>` (app/i18n/global.json).
  */
 export default defineEventHandler(async (event) => {
   // Set cache headers for CDN/browser caching (1 hour)
@@ -17,45 +14,5 @@ export default defineEventHandler(async (event) => {
     'Content-Type': 'application/json'
   })
 
-  // Transform PLAN_TIERS into a public-friendly format
-  const plans = Object.entries(PLAN_TIERS).map(([_key, tier]) => ({
-    key: tier.key,
-    name: tier.name,
-    order: tier.order,
-    trialDays: tier.trialDays,
-    features: tier.features,
-    limits: tier.limits,
-    pricing: {
-      monthly: {
-        price: tier.monthly.price,
-        seatPrice: tier.monthly.seatPrice
-        // Don't expose internal IDs or Stripe price IDs publicly
-      },
-      yearly: {
-        price: tier.yearly.price,
-        seatPrice: tier.yearly.seatPrice,
-        // Calculate savings percentage
-        savingsPercent: Math.round((1 - (tier.yearly.price / (tier.monthly.price * 12))) * 100)
-      }
-    }
-  }))
-
-  // Sort by order
-  plans.sort((a, b) => a.order - b.order)
-
-  return {
-    plans,
-    freeTier: {
-      name: 'Free',
-      limits: FREE_LIMITS,
-      features: FREE_FEATURES
-    },
-    // Metadata for the marketing site
-    meta: {
-      currency: 'USD',
-      currencySymbol: '$',
-      defaultTrialDays: 14,
-      includedSeats: 1 // Base plan includes 1 seat
-    }
-  }
+  return buildPublicPlans()
 })

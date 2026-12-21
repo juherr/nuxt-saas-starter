@@ -63,7 +63,13 @@ export default defineConfig({
           hookTimeout: 30000,
           environmentOptions: {
             nuxt: {
-              domEnvironment: 'happy-dom'
+              domEnvironment: 'happy-dom',
+              // The test app runs without SSR, where nuxt-og-image skips its
+              // setup and leaves defineOgImage undefined: its disabled mode
+              // registers no-op composables instead.
+              overrides: {
+                ogImage: { enabled: false }
+              }
             }
           },
           setupFiles: './tests/setup.ts'

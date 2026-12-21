@@ -56,7 +56,8 @@ or context: an event must not identify a person or an organization.
 2. Set `NUXT_PUBLIC_SENTRY_DSN` when you **build**. Without it at build time,
    the SDK is not built in and no later variable turns it on.
 3. Give the server the same variables when it **starts** (below). A value at
-   start overrides the one of the build.
+   start overrides the one of the build, except in the browser of a visitor
+   who lands on a prerendered page (below): set the same values at build too.
 
 | Variable | When | Purpose |
 | --- | --- | --- |
@@ -89,7 +90,11 @@ not `cloudflare-worker` or the deprecated `cloudflare-pages`.
 
 `app/sentry/sentry.client.config.ts` reads the runtime config
 (`public.sentry`), so the variables given to the server at start also reach the
-browser.
+browser, with one exception. The home and pricing pages are prerendered, and
+their HTML carries the `public.sentry` values of the build: a visitor who lands
+there reports browser errors with the build's DSN, environment and release for
+the whole visit. Build with the values you run with, and rebuild to change them
+(`docs/SELF_HOSTING_NODE.md` › Run).
 
 ## Source maps
 

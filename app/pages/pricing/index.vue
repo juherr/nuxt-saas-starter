@@ -25,6 +25,12 @@ useSeoMeta({
   ogTitle: t('pricing.title'),
   ogDescription: t('pricing.subtitle')
 })
+defineOgImage('Saas', {
+  headline: t('global.appName'),
+  title: t('pricing.title'),
+  description: t('pricing.subtitle'),
+  locale: locale.value
+})
 
 // Prices and plan names come only from PLAN_TIERS, through the public API.
 // If the request fails, the page falls back to the same shared builder, so

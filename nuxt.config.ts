@@ -112,8 +112,18 @@ export default defineNuxtConfig({
   fonts: {
     provider: 'local'
   },
+  // OG images are rendered once, at build time, for the prerendered
+  // marketing pages (nitro.prerender.routes): no runtime rendering on Node or
+  // Workers (#227)
+  // The link checker runs on the prerendered pages and fetches their links in
+  // the prerender server, where the app routes they point to (/signin,
+  // /dashboard) answer 500: report broken links in dev only
+  linkChecker: {
+    runOnBuild: false
+  },
   ogImage: {
-    enabled: false
+    zeroRuntime: true,
+    fontSubsets: ['latin', 'latin-ext', 'japanese', 'chinese-simplified']
   },
   // @nuxtjs/seo 6 bundles nuxt-ai-ready and nuxt-skew-protection; keep them
   // off until they are adopted on purpose
@@ -183,6 +193,14 @@ export default defineNuxtConfig({
       : {}),
     rollupConfig: {
       external: effectiveNitroPreset != 'node-server' ? ['pg-native'] : undefined
+    },
+    // The marketing pages are prerendered so their OG images are generated at
+    // build time (ogImage.zeroRuntime). Listed by hand, never crawled: a crawl
+    // bakes guest redirects into /dashboard (#70). Prerendered pages render as
+    // a guest; plugins/auth.client.ts fetches the session after hydration.
+    prerender: {
+      crawlLinks: false,
+      routes: ['', '/fr', '/ja', '/zh-CN'].flatMap(prefix => [prefix || '/', `${prefix}/pricing`])
     },
     esbuild: {
       options: {

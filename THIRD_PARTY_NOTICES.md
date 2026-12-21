@@ -18,6 +18,7 @@ upstream copyright for it.
   - `app/components/HeroBackground.vue`, from `app/components/HeroBackground.vue`
   - `app/pages/pricing/index.vue`: layout only, from `app/pages/pricing.vue` (plans come from
     `PLAN_TIERS`)
+  - `app/components/OgImage/Saas.takumi.vue`, from `app/components/OgImage/Saas.takumi.vue`
 
 To take a later upstream change, diff the upstream files between the SHA above and the new one,
 apply what fits by hand, then update the SHA here and in each copied file's header.

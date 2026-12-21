@@ -1,0 +1,50 @@
+{
+  "en": {
+    "header": {
+      "account": "Account menu"
+    },
+    "footer": {
+      "product": "Product",
+      "resources": "Resources",
+      "changelog": "Changelog",
+      "releases": "Releases",
+      "issues": "Report an issue"
+    }
+  },
+  "fr": {
+    "header": {
+      "account": "Menu du compte"
+    },
+    "footer": {
+      "product": "Produit",
+      "resources": "Ressources",
+      "changelog": "Journal des modifications",
+      "releases": "Versions",
+      "issues": "Signaler un problème"
+    }
+  },
+  "ja": {
+    "header": {
+      "account": "アカウントメニュー"
+    },
+    "footer": {
+      "product": "プロダクト",
+      "resources": "リソース",
+      "changelog": "変更履歴",
+      "releases": "リリース",
+      "issues": "問題を報告"
+    }
+  },
+  "zh-CN": {
+    "header": {
+      "account": "账户菜单"
+    },
+    "footer": {
+      "product": "产品",
+      "resources": "资源",
+      "changelog": "更新日志",
+      "releases": "版本发布",
+      "issues": "报告问题"
+    }
+  }
+}

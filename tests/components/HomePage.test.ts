@@ -12,15 +12,7 @@ mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key }))
 mockNuxtImport('useAuth', () => () => ({ user: ref(null) }))
 
 async function mountPage() {
-  return mountSuspended(HomePage, {
-    global: {
-      stubs: {
-        NuxtLayout: { template: '<div><slot /></div>' },
-        SiteNavigation: true,
-        UserNavigation: true
-      }
-    }
-  })
+  return mountSuspended(HomePage)
 }
 
 describe('home page screenshots', () => {

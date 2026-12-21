@@ -1,46 +1,60 @@
 <!-- SPDX-License-Identifier: MIT -->
-<script lang="ts" setup>
+<!-- Adapted from nuxt-ui-templates/saas@0b1ddce344cd89fd1be88dde6291e55f9f4ff8ff (MIT) -->
+<i18n src="./i18n.json"></i18n>
+
+<script setup lang="ts">
+import type { FooterColumn } from '@nuxt/ui'
+
 const { t } = useI18n()
-const runtimeConfig = useRuntimeConfig()
+const localePath = useLocalePath()
+const repo = useRuntimeConfig().public.appRepo
+
+const columns = computed<FooterColumn[]>(() => [{
+  label: t('footer.product'),
+  children: [
+    { label: t('global.nav.features'), to: localePath('/#features') },
+    { label: t('global.nav.pricing'), to: localePath('/pricing') },
+    { label: t('global.nav.dashboard'), to: localePath('/dashboard') }
+  ]
+}, {
+  label: t('footer.resources'),
+  children: [
+    { label: t('global.nav.docs'), to: repo, target: '_blank' },
+    { label: t('footer.changelog'), to: `${repo}/blob/main/CHANGELOG.md`, target: '_blank' },
+    { label: t('footer.releases'), to: `${repo}/releases`, target: '_blank' },
+    { label: t('footer.issues'), to: `${repo}/issues`, target: '_blank' }
+  ]
+}])
 </script>
 
 <template>
-  <footer class="w-full h-26 sm:h-16 border-t border-neutral-200 dark:border-neutral-800 py-4 z-1">
-    <div class="container mx-auto px-4">
-      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-        <div class="flex items-center space-x-2">
-          <UIcon name="i-lucide-code" />
-          <span>{{ t('global.appName') }}</span>
-          <USeparator
-            orientation="vertical"
-            class="hidden md:block"
-          />
-          <span class="text-sm text-neutral-500 dark:text-neutral-400">
-            © {{ new Date().getFullYear() }} All rights reserved
-          </span>
-          <USeparator
-            orientation="vertical"
-            class="hidden md:block"
-          />
-          <AppVersion />
-        </div>
+  <UFooter
+    class="border-t border-default"
+    :ui="{ top: 'border-b border-default' }"
+  >
+    <template #top>
+      <UContainer>
+        <UFooterColumns :columns="columns" />
+      </UContainer>
+    </template>
 
-        <div class="flex items-center space-x-4">
-          <LocaleToggler />
-          <ClientOnly>
-            <ColorModeToggler />
-          </ClientOnly>
-          <UButton
-            icon="i-simple-icons-github"
-            variant="ghost"
-            color="neutral"
-            :href="runtimeConfig.public.appRepo"
-            target="_blank"
-            aria-label="Github"
-            rel="noopener noreferrer"
-          />
-        </div>
+    <template #left>
+      <div class="flex flex-wrap items-center gap-2 text-sm text-muted">
+        <Logo class="size-4 text-primary" />
+        <span>{{ t('global.appName') }} • © {{ new Date().getFullYear() }}</span>
+        <AppVersion />
       </div>
-    </div>
-  </footer>
+    </template>
+
+    <template #right>
+      <UButton
+        :to="repo"
+        target="_blank"
+        icon="i-simple-icons-github"
+        aria-label="GitHub"
+        color="neutral"
+        variant="ghost"
+      />
+    </template>
+  </UFooter>
 </template>

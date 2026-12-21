@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The public pages share a new header, footer and mobile menu adapted from
+  [nuxt-ui-templates/saas](https://github.com/nuxt-ui-templates/saas): the header shows Sign in and
+  Sign up to guests and Dashboard and an account menu once signed in, the locale and colour mode
+  switches move into it, and the footer links the repository's docs, changelog, releases and issues.
+  Copied files are listed in `THIRD_PARTY_NOTICES.md`
+  ([#222](https://github.com/juherr/nuxt-saas-starter/issues/222))
+
 ## [0.4.0] - 2026-12-20
 
 One change needs action before upgrading, marked **Breaking** below: an app that reads plan limits

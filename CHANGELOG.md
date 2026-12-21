@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   switches move into it, and the footer links the repository's docs, changelog, releases and issues.
   Copied files are listed in `THIRD_PARTY_NOTICES.md`
   ([#222](https://github.com/juherr/nuxt-saas-starter/issues/222))
+- The home page is rebuilt on the template's landing (hero, feature sections, feature grid, call to
+  action) with copy written for the starter in English, French, Japanese and Simplified Chinese, and
+  only the starter's own screenshots: no third-party image or video
+  ([#223](https://github.com/juherr/nuxt-saas-starter/issues/223))
 
 ## [0.4.0] - 2026-12-20
 

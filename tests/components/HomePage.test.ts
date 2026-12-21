@@ -9,7 +9,7 @@ import HomePage from '~/pages/index.vue'
 // reserves its box before the file arrives.
 
 mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key }))
-mockNuxtImport('useAuth', () => () => ({ user: ref(null) }))
+mockNuxtImport('useAuth', () => () => ({ loggedIn: ref(false) }))
 
 async function mountPage() {
   return mountSuspended(HomePage)
@@ -39,6 +39,20 @@ describe('home page screenshots', () => {
   it('renders every accordion image up front on small screens', async () => {
     const wrapper = await mountPage()
 
-    expect(wrapper.findAll('[data-orientation="vertical"] img')).toHaveLength(5)
+    expect(wrapper.findAll('[data-testid="screenshots-accordion"] img')).toHaveLength(5)
+  })
+})
+
+describe('home page calls to action', () => {
+  it('sends guests to sign in and never to a third-party host', async () => {
+    const wrapper = await mountPage()
+
+    const hrefs = wrapper.findAll('a').map(a => a.attributes('href'))
+    expect(hrefs).toContain('/signin')
+    expect(hrefs).not.toContain('/dashboard')
+    const external = hrefs.filter(href => href?.startsWith('http'))
+    expect(external.every(href => href === useRuntimeConfig().public.appRepo)).toBe(true)
+    const sources = wrapper.findAll('img').map(img => img.attributes('src'))
+    expect(sources.every(src => src?.startsWith('/screenshots/'))).toBe(true)
   })
 })

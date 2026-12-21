@@ -6,6 +6,7 @@
 import type { PricingPlanProps } from '@nuxt/ui'
 import type { PlanKey } from '~~/shared/utils/plans'
 import { planFeatureMessageKey, resolveUpgradePlanName } from '~~/shared/utils/plans'
+import { buildPublicPlans } from '~~/shared/utils/publicPlans'
 
 definePageMeta({
   auth: false
@@ -26,7 +27,9 @@ useSeoMeta({
 })
 
 // Prices and plan names come only from PLAN_TIERS, through the public API.
-const { data } = await useFetch('/api/public/plans')
+// If the request fails, the page falls back to the same shared builder, so
+// the plans and their checkout buttons still show.
+const { data } = await useFetch('/api/public/plans', { default: buildPublicPlans })
 
 const interval = ref<'month' | 'year'>('month')
 const intervals = computed(() => [
@@ -37,7 +40,7 @@ const intervals = computed(() => [
 function formatPrice(amount: number) {
   return new Intl.NumberFormat(locale.value, {
     style: 'currency',
-    currency: data.value?.meta.currency ?? 'USD'
+    currency: data.value.meta.currency
   }).format(amount)
 }
 
@@ -74,8 +77,6 @@ async function checkout(tierKey: Exclude<PlanKey, 'free'>) {
 }
 
 const plans = computed<(PricingPlanProps & { key: string })[]>(() => {
-  if (!data.value)
-    return []
   const free: PricingPlanProps & { key: string } = {
     key: 'free',
     title: t('pricing.free.name'),
@@ -104,7 +105,7 @@ const plans = computed<(PricingPlanProps & { key: string })[]>(() => {
       price: formatPrice(pricing.price),
       billingCycle: interval.value === 'year' ? t('pricing.perYear') : t('pricing.perMonth'),
       tagline: pricing.seatPrice > 0
-        ? t('pricing.seatPrice', { price: formatPrice(pricing.seatPrice), seats: data.value!.meta.includedSeats })
+        ? t('pricing.seatPrice', { price: formatPrice(pricing.seatPrice), seats: data.value.meta.includedSeats })
         : undefined,
       features: plan.features.map(feature => t(planFeatureMessageKey(feature))),
       terms: trial ? t('pricing.trial', { days: plan.trialDays }) : undefined,

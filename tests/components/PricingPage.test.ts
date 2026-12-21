@@ -33,7 +33,12 @@ mockNuxtImport('useAuth', () => () => ({
   useActiveOrganization: () => ref({ data: { id: 'org-1', ...authState.organization } })
 }))
 
-registerEndpoint('/api/public/plans', () => buildPublicPlans())
+const endpoint = { fail: false }
+registerEndpoint('/api/public/plans', () => {
+  if (endpoint.fail)
+    throw new Error('plans unavailable')
+  return buildPublicPlans()
+})
 
 const usd = (amount: number) => new Intl.NumberFormat('en', { style: 'currency', currency: 'USD' }).format(amount)
 
@@ -67,6 +72,9 @@ describe('pricing page', () => {
     upgrade.mockResolvedValue({ data: { url: 'https://checkout' }, error: null })
     toastAdd.mockReset()
     navigate.mockReset()
+    endpoint.fail = false
+    // useFetch keeps the last response under its key between mounts
+    clearNuxtData()
     authState.loggedIn = true
     authState.organization = { subscriptions: [], userOwnsMultipleOrgs: false }
   })
@@ -90,6 +98,14 @@ describe('pricing page', () => {
       expect(card(wrapper, tier.key).text()).toContain(usd(tier.yearly.price))
       expect(card(wrapper, tier.key).text()).toContain(usd(tier.yearly.seatPrice))
     }
+  })
+
+  it('still shows every plan when the plans request fails', async () => {
+    endpoint.fail = true
+    const wrapper = await mountPage()
+
+    for (const tier of Object.values(PLAN_TIERS))
+      expect(card(wrapper, tier.key).text()).toContain(usd(tier.monthly.price))
   })
 
   it('sends a registered plan name for the monthly checkout', async () => {

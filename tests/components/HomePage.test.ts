@@ -8,7 +8,7 @@ import HomePage from '~/pages/index.vue'
 // from the start, fetched eagerly, with its size declared so the browser
 // reserves its box before the file arrives.
 
-mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key }))
+mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key, locale: ref('en') }))
 mockNuxtImport('useAuth', () => () => ({ loggedIn: ref(false) }))
 
 async function mountPage() {

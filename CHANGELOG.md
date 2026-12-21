@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The hard-coded Enterprise card becomes a "Need more?" contact section, a translated FAQ is added,
   and the free plan's button now goes to sign-up (or the dashboard) instead of the repository
   ([#224](https://github.com/juherr/nuxt-saas-starter/issues/224))
+- The home and pricing pages are prerendered in every locale, each with its own Open Graph image
+  (app name, page title and description) drawn at build time: the server never renders one. Set
+  `NUXT_APP_URL` at build so the image URLs are absolute; a build with network access fetches Noto
+  Sans JP and SC from Google Fonts for the Japanese and Chinese images. `@nuxt/ui` moves to 4.13
+  ([#227](https://github.com/juherr/nuxt-saas-starter/issues/227))
 
 ## [0.4.0] - 2026-12-20
 

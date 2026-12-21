@@ -7,7 +7,7 @@ definePageMeta({
   auth: false
 })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const { loggedIn } = useAuth()
 
@@ -20,11 +20,15 @@ useSeoMeta({
   // Facebook
   ogTitle: title,
   ogDescription: desc,
-  ogImage: '/screenshots/home.webp',
   // twitter
   twitterTitle: title,
-  twitterDescription: desc,
-  twitterImage: '/screenshots/home.webp'
+  twitterDescription: desc
+})
+defineOgImage('Saas', {
+  headline: t('global.appName'),
+  title: `${t('home.hero.titleLead')} ${t('home.hero.titleHighlight')}`,
+  description: t('home.hero.description'),
+  locale: locale.value
 })
 
 const repo = useRuntimeConfig().public.appRepo

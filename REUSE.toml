@@ -52,7 +52,8 @@ path = [
   "app/layouts/components/AppHeader.vue",
   "app/layouts/components/AppFooter.vue",
   "app/pages/index.vue",
-  "app/components/HeroBackground.vue"
+  "app/components/HeroBackground.vue",
+  "app/pages/pricing/index.vue"
 ]
 precedence = "override"
 SPDX-FileCopyrightText = [

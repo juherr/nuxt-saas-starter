@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   action) with copy written for the starter in English, French, Japanese and Simplified Chinese, and
   only the starter's own screenshots: no third-party image or video
   ([#223](https://github.com/juherr/nuxt-saas-starter/issues/223))
+- The pricing page is rebuilt on Nuxt UI's `UPricingPlans` and reads every plan from
+  `/api/public/plans`, so it shows the free plan and each `PLAN_TIERS` tier (Pro+ included) with its
+  monthly or yearly price, seat price, yearly savings and trial, formatted for the visitor's locale.
+  The hard-coded Enterprise card becomes a "Need more?" contact section, a translated FAQ is added,
+  and the free plan's button now goes to sign-up (or the dashboard) instead of the repository
+  ([#224](https://github.com/juherr/nuxt-saas-starter/issues/224))
 
 ## [0.4.0] - 2026-12-20
 

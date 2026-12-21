@@ -15,9 +15,7 @@ async function mountPage() {
   return mountSuspended(HomePage, {
     global: {
       stubs: {
-        NuxtLayout: { template: '<div><slot /></div>' },
-        SiteNavigation: true,
-        UserNavigation: true
+        NuxtLayout: { template: '<div><slot /></div>' }
       }
     }
   })

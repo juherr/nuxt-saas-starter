@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <script lang="ts" setup>
 import AppFooter from './components/AppFooter.vue'
-import AppNavbar from './components/AppNavbar.vue'
+import AppHeader from './components/AppHeader.vue'
 
 const i18nHead = useLocaleHead()
 useHead(() => ({
@@ -10,18 +10,11 @@ useHead(() => ({
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col items-center relative">
-    <AppNavbar>
-      <template #center>
-        <slot name="nav-center" />
-      </template>
-      <template #right>
-        <slot name="nav-right" />
-      </template>
-    </AppNavbar>
-    <div class="flex flex-1 pt-16 w-full sm:w-auto">
+  <div class="min-h-screen flex flex-col relative">
+    <AppHeader />
+    <UMain class="flex flex-1 flex-col items-center w-full">
       <slot />
-    </div>
+    </UMain>
     <AppFooter />
   </div>
 </template>

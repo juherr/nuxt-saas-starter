@@ -5,8 +5,7 @@
 import { getTierForInterval, resolveUpgradePlanName } from '~~/shared/utils/plans'
 
 definePageMeta({
-  auth: false,
-  layout: false
+  auth: false
 })
 const { t } = useI18n()
 const { loggedIn, session, subscription, payment } = useAuth()
@@ -91,113 +90,96 @@ const plans = [
 </script>
 
 <template>
-  <NuxtLayout name="default">
-    <template #nav-center>
-      <SiteNavigation
-        mode="desktop"
-        class="hidden sm:flex"
-      />
-    </template>
-    <template #nav-right>
-      <div class="flex items-center gap-2">
-        <UserNavigation />
-        <SiteNavigation
-          mode="mobile"
-          class="flex sm:hidden"
+  <UContainer class="space-y-6 pt-8 pb-6">
+    <!-- Header -->
+    <div class="text-center space-y-2">
+      <h1 class="text-4xl font-bold">
+        {{ t('pricing.title') }}
+      </h1>
+      <p class="text-lg text-neutral-500 dark:text-neutral-400">
+        {{ t('pricing.subtitle') }}
+      </p>
+
+      <!-- Billing toggle -->
+      <div class="flex items-center justify-center gap-2 pt-2">
+        <URadioGroup
+          v-model:model-value="billingPeriod"
+          orientation="horizontal"
+          size="lg"
+          :items="[
+            { label: t('pricing.monthly'), value: 'monthly' },
+            { label: t('pricing.yearly'), value: 'yearly' }
+          ]"
         />
       </div>
-    </template>
-    <UContainer class="space-y-6 pt-8 pb-6">
-      <!-- Header -->
-      <div class="text-center space-y-2">
-        <h1 class="text-4xl font-bold">
-          {{ t('pricing.title') }}
-        </h1>
-        <p class="text-lg text-neutral-500 dark:text-neutral-400">
-          {{ t('pricing.subtitle') }}
-        </p>
-
-        <!-- Billing toggle -->
-        <div class="flex items-center justify-center gap-2 pt-2">
-          <URadioGroup
-            v-model:model-value="billingPeriod"
-            orientation="horizontal"
-            size="lg"
-            :items="[
-              { label: t('pricing.monthly'), value: 'monthly' },
-              { label: t('pricing.yearly'), value: 'yearly' }
-            ]"
-          />
-        </div>
-      </div>
-      <!-- Pricing cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div
-          v-for="plan in plans"
-          :key="plan.name"
-          class="relative"
+    </div>
+    <!-- Pricing cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div
+        v-for="plan in plans"
+        :key="plan.name"
+        class="relative"
+      >
+        <UCard
+          class="h-full flex flex-col"
+          :class="[
+            plan.popular && 'border-primary dark:border-primary'
+          ]"
         >
-          <UCard
-            class="h-full flex flex-col"
-            :class="[
-              plan.popular && 'border-primary dark:border-primary'
-            ]"
-          >
-            <div class="flex-1 space-y-6 w-[300px]">
-              <div class="space-y-2">
-                <h2 class="text-2xl font-bold">
-                  {{ plan.name }}
-                </h2>
-                <p class="text-neutral-500 dark:text-neutral-400">
-                  {{ plan.description }}
-                </p>
+          <div class="flex-1 space-y-6 w-[300px]">
+            <div class="space-y-2">
+              <h2 class="text-2xl font-bold">
+                {{ plan.name }}
+              </h2>
+              <p class="text-neutral-500 dark:text-neutral-400">
+                {{ plan.description }}
+              </p>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-3xl font-bold">
+                {{ billingPeriod === 'yearly' ? plan.yearPrice || plan.price : plan.price }}
               </div>
-
-              <div class="space-y-1">
-                <div class="text-3xl font-bold">
-                  {{ billingPeriod === 'yearly' ? plan.yearPrice || plan.price : plan.price }}
-                </div>
-                <div class="text-sm text-neutral-500 dark:text-neutral-400">
-                  {{ billingPeriod === 'yearly' ? plan.yearPeriod || plan.period : plan.period }}
-                </div>
-              </div>
-
-              <USeparator />
-
-              <div class="space-y-4">
-                <p class="font-medium">
-                  {{ t('pricing.features.title') }}
-                </p>
-                <ul class="space-y-3">
-                  <li
-                    v-for="(feature, index) in plan.features"
-                    :key="index"
-                    class="flex items-start gap-2"
-                  >
-                    <UIcon
-                      name="lucide:check"
-                      class="flex-shrink-0 mt-1 text-green-500"
-                    />
-                    <span>{{ feature }}</span>
-                  </li>
-                </ul>
+              <div class="text-sm text-neutral-500 dark:text-neutral-400">
+                {{ billingPeriod === 'yearly' ? plan.yearPeriod || plan.period : plan.period }}
               </div>
             </div>
 
-            <template #footer>
-              <UButton
-                :color="plan.color"
-                :to="plan.to"
-                variant="solid"
-                class="w-full justify-center"
-                @click="plan.click"
-              >
-                {{ plan.cta }}
-              </UButton>
-            </template>
-          </UCard>
-        </div>
+            <USeparator />
+
+            <div class="space-y-4">
+              <p class="font-medium">
+                {{ t('pricing.features.title') }}
+              </p>
+              <ul class="space-y-3">
+                <li
+                  v-for="(feature, index) in plan.features"
+                  :key="index"
+                  class="flex items-start gap-2"
+                >
+                  <UIcon
+                    name="lucide:check"
+                    class="flex-shrink-0 mt-1 text-green-500"
+                  />
+                  <span>{{ feature }}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <template #footer>
+            <UButton
+              :color="plan.color"
+              :to="plan.to"
+              variant="solid"
+              class="w-full justify-center"
+              @click="plan.click"
+            >
+              {{ plan.cta }}
+            </UButton>
+          </template>
+        </UCard>
       </div>
-    </UContainer>
-  </NuxtLayout>
+    </div>
+  </UContainer>
 </template>

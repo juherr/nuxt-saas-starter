@@ -10,9 +10,9 @@ useHead(() => ({
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col relative">
+  <div>
     <AppHeader />
-    <UMain class="flex flex-1 flex-col items-center w-full">
+    <UMain class="flex flex-col">
       <slot />
     </UMain>
     <AppFooter />

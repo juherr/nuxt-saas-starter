@@ -7,8 +7,7 @@ import type { FooterColumn } from '@nuxt/ui'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
-const runtimeConfig = useRuntimeConfig()
-const repo = runtimeConfig.public.appRepo
+const repo = useRuntimeConfig().public.appRepo
 
 const columns = computed<FooterColumn[]>(() => [{
   label: t('footer.product'),

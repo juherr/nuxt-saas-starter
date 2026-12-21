@@ -8,13 +8,13 @@ import { isSystemAdmin } from '~~/shared/utils/permissions'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
-const runtimeConfig = useRuntimeConfig()
+const repo = useRuntimeConfig().public.appRepo
 const { loggedIn, user, signOut } = useAuth()
 
 const items = computed<NavigationMenuItem[]>(() => [
   { label: t('global.nav.features'), to: localePath('/#features'), exactHash: true },
   { label: t('global.nav.pricing'), to: localePath('/pricing') },
-  { label: t('global.nav.docs'), to: runtimeConfig.public.appRepo, target: '_blank' }
+  { label: t('global.nav.docs'), to: repo, target: '_blank' }
 ])
 
 const userItems = computed<DropdownMenuItem[]>(() => [

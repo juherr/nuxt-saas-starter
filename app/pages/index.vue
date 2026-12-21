@@ -106,7 +106,7 @@ const activeScreenshot = ref('0')
 </script>
 
 <template>
-  <div class="relative w-full">
+  <div class="relative">
     <div class="absolute inset-0 bg-gradient-to-b from-emerald-50 to-white dark:from-neutral-900 dark:to-neutral-800" />
     <div class="absolute inset-0">
       <div class="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 blur-3xl opacity-50" />

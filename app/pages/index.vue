@@ -137,7 +137,7 @@ const activeScreenshot = ref('0')
               color="primary"
               size="lg"
             >
-              Dashboard
+              {{ t('global.nav.dashboard') }}
             </UButton>
             <UButton
               :to="runtimeConfig.public.appRepo"

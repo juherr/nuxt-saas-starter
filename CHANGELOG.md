@@ -7,31 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
+Two changes need action before upgrading, marked **Breaking** below: set `NUXT_APP_URL` and every
+`NUXT_PUBLIC_*` value at build time, since the prerendered home and pricing pages keep the build's
+public settings ([#227](https://github.com/juherr/nuxt-saas-starter/issues/227)); and move any
+customization of `AppNavbar`, `SiteNavigation` or `UserNavigation` to the new
+`app/layouts/components/AppHeader.vue` and `AppFooter.vue`
+([#222](https://github.com/juherr/nuxt-saas-starter/issues/222)).
+
 ### Changed
 
-- The public pages share a new header, footer and mobile menu adapted from
+- **Breaking** for apps that customized the public navigation: `AppNavbar`, `SiteNavigation` and
+  `UserNavigation` are removed. The public pages share a new header, footer and mobile menu adapted from
   [nuxt-ui-templates/saas](https://github.com/nuxt-ui-templates/saas): the header shows Sign in and
   Sign up to guests and Dashboard and an account menu once signed in, the locale and colour mode
   switches move into it, and the footer links the repository's docs, changelog, releases and issues.
   Copied files are listed in `THIRD_PARTY_NOTICES.md`
-  ([#222](https://github.com/juherr/nuxt-saas-starter/issues/222))
+  ([#222](https://github.com/juherr/nuxt-saas-starter/issues/222),
+  [#228](https://github.com/juherr/nuxt-saas-starter/pull/228))
 - The home page is rebuilt on the template's landing (hero, feature sections, feature grid, call to
   action) with copy written for the starter in English, French, Japanese and Simplified Chinese, and
   only the starter's own screenshots: no third-party image or video
-  ([#223](https://github.com/juherr/nuxt-saas-starter/issues/223))
+  ([#223](https://github.com/juherr/nuxt-saas-starter/issues/223),
+  [#229](https://github.com/juherr/nuxt-saas-starter/pull/229))
 - The pricing page is rebuilt on Nuxt UI's `UPricingPlans` and reads every plan from
   `/api/public/plans`, so it shows the free plan and each `PLAN_TIERS` tier (Pro+ included) with its
   monthly or yearly price, seat price, yearly savings and trial, formatted for the visitor's locale.
   The hard-coded Enterprise card becomes a "Need more?" contact section, a translated FAQ is added,
   and the free plan's button now goes to sign-up (or the dashboard) instead of the repository
-  ([#224](https://github.com/juherr/nuxt-saas-starter/issues/224))
-- The home and pricing pages are prerendered in every locale, each with its own Open Graph image
+  ([#224](https://github.com/juherr/nuxt-saas-starter/issues/224),
+  [#230](https://github.com/juherr/nuxt-saas-starter/pull/230))
+- **Breaking** for deployments that give public settings only when the server starts: the home and
+  pricing pages are prerendered in every locale, each with its own Open Graph image
   (app name, page title and description) drawn at build time: the server never renders one. Set
   `NUXT_APP_URL` at build so the image URLs are absolute; a build with network access fetches Noto
   Sans JP and SC from Google Fonts for the Japanese and Chinese images. Those pages keep the public
   settings of the build: a `NUXT_PUBLIC_*` value given only when the server starts is ignored there,
   so set them at build (`docs/SELF_HOSTING_NODE.md`). `@nuxt/ui` moves to 4.13
-  ([#227](https://github.com/juherr/nuxt-saas-starter/issues/227))
+  ([#227](https://github.com/juherr/nuxt-saas-starter/issues/227),
+  [#231](https://github.com/juherr/nuxt-saas-starter/pull/231))
 
 ## [0.4.0] - 2026-12-20
 
@@ -523,7 +538,8 @@ as of 2025-12-14, itself built on NuxSaaS. Changes made before the fork are not 
   ([#76](https://github.com/juherr/nuxt-saas-starter/pull/76),
   [#78](https://github.com/juherr/nuxt-saas-starter/pull/78))
 
-[unreleased]: https://github.com/juherr/nuxt-saas-starter/compare/v0.4.0...HEAD
+[unreleased]: https://github.com/juherr/nuxt-saas-starter/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/juherr/nuxt-saas-starter/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/juherr/nuxt-saas-starter/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/juherr/nuxt-saas-starter/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/juherr/nuxt-saas-starter/compare/v0.2.0...v0.2.1
